@@ -1,0 +1,93 @@
+# know_uganda: Design Direction
+
+Read this first. It explains the intent behind the design so you make the right call on anything the other guides don't cover. Companion guides: `DESIGN_HANDOFF.md` (exact measurements, states, responsive rules) and `UX_COPY.md` (every string). Visual source of truth: the Framer screenshots in `/design-reference/`.
+
+---
+
+## 1. Subject, audience, job
+
+- **Subject:** plain-language guides to what you need before visiting a Ugandan government office (National ID, passport, business name registration), plus Crane, an assistant that answers only from those guides.
+- **Audience:** ordinary Ugandans, mostly on phones, often on limited data, often more comfortable in Luganda, Runyankole, or Acholi than English.
+- **Primary job:** give a person certainty about what to bring, what it costs, and where to go before they spend a day's wages travelling. A wrong or vague page defeats the purpose, so honesty about what is unverified is part of the design.
+
+## 2. Design concept: the visit slip
+
+The page is built from things people actually hold in a government office: queue tickets, forms with tick boxes, and road signage. The Uganda flag supplies the palette and one motif.
+
+**The one memorable element is the checklist ticket in the hero.** Everything else stays quiet and disciplined so the ticket carries the personality. Do not add a second showpiece.
+
+## 3. Compact design plan
+
+**Color (named, exact)**
+| Name | Hex | Role |
+|---|---|---|
+| Flag Black | `#000000` | text, borders, demo bar, "six things" band, footer. Pure black, because it is the flag's black. Do not substitute `#0B0B0B` or `#111`. |
+| Flag Yellow | `#FCDC04` | hero band, buttons, checkboxes, selected states, user chat bubbles |
+| Flag Red | `#D90000` | only for "Confirm at the office", AI warnings, selected-language underline, errors, record button |
+| White | `#FFFFFF` | page, cards, ticket |
+| Wash | `#F4F4F4` | quiet grey sections |
+
+Supporting tints: pale yellow `#FFF4A6` (disabled yellow), yellow pressed `#E5C503`, red pressed `#A80000`. Secondary text is black at 68% (`#000000AD`); secondary text on black is white at 74% (`#FFFFFFBD`).
+
+**Type**
+- **Archivo** (variable, very heavy) for headlines, with tight tracking. It is the voice of road signage.
+- **Atkinson Hyperlegible Next** for body and interface text, chosen for legibility. Two families, clearly different.
+
+**Layout**
+- Left-aligned everywhere. Body line length under 80 characters.
+- A 1104px content column, wide ruled lists, and large tap targets. Rules (2px black lines) separate items instead of cards.
+- Sketch of the home page rhythm:
+```
+[ black demo bar ................................................ ]
+[ nav: k know_uganda   Guides  What's in each guide [Ask Crane]  English Luganda ... ]
+[ YELLOW BAND                                                     ]
+[  Make one       |  +--flag stripes-----------+                  ]
+[  trip,          |  | Visit checklist  Sample |                  ]
+[  not two.       |  | National ID             |                  ]
+[  intro          |  | [x] What to bring  ...  |                  ]
+[  [Find] [Ask]   |  +-------------------------+                  ]
+[ What do you need to do?                                         ]
+[ ---------------------------------------------------------------]
+[ NIRA      Apply for a National ID          4 min read  [->]     ]
+[ ---------------------------------------------------------------]
+[ BLACK BAND: Every guide covers the same six things | six rows   ]
+[ WHITE: Read this in your language.  | [English][Luganda]        ]
+[                                     | [Runyankole][Acholi]      ]
+[ BLACK FOOTER with flag stripes, big yellow slogan               ]
+```
+
+**Principles**
+1. Structure is information: rules, borders, and checkboxes exist because the content is a list of things to tick off, not as decoration.
+2. Honesty is a visual feature: unverified content is shown in red as "Confirm at the office", never hidden or smoothed over.
+3. Plain words, concrete nouns, one name per thing.
+4. Restraint: spend boldness once (the ticket).
+
+## 4. Review against generic defaults (what to protect)
+
+This direction was checked against the usual generated-page defaults. Keep it that way. **Do not add:**
+- a cream background, a serif display face, or a terracotta accent
+- an acid accent on near-black, or tinted near-black in place of pure black
+- identical rounded cards with soft grey shadows, or gradient washes
+- ALL-CAPS tracked labels above headings, middle-dot strings ("A · B · C"), spaced em-dash labels, or "→" appended to button text (arrows in the design are icons inside boxes)
+- numbered markers (01, 02, 03) unless the content is truly a sequence
+- fade-and-slide entrances on every section, or hover transitions on every card
+- accenting a single word in a headline
+
+The flag stripes appear three times only (ticket, Crane panel, footer). Do not turn the flag into wallpaper.
+
+## 5. Quality floor (build to this without announcing it)
+
+- Responsive from 320px up, phone-first.
+- Visible keyboard focus on everything interactive.
+- `prefers-reduced-motion` respected.
+- Contrast: red `#D90000` on white and yellow `#FCDC04` on black pass. Never set yellow text on white. Never set secondary text lighter than black at 68% on white.
+- Motion only where it answers a person's action or shows a state (see `DESIGN_HANDOFF.md`).
+- Take a screenshot of your work at 1200px and 390px and compare with the reference before calling a section done.
+
+## 6. Self-critique checklist before each commit
+
+1. Does it match the screenshot at 1200px?
+2. Does it hold at 390px and 320px with no horizontal scroll?
+3. Is there any decoration I added that the design doesn't have? Remove it.
+4. Is any string different from `UX_COPY.md`? Fix it.
+5. Could a person on a phone with one hand and slow data use this?
