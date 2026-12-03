@@ -1,0 +1,36 @@
+:root {
+  /* color */
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-yellow: #fcdc04;
+  --color-yellow-pale: #fff4a6;      /* disabled yellow */
+  --color-yellow-pressed: #e5c503;
+  --color-red: #d90000;
+  --color-red-pressed: #a80000;
+  --color-wash: #f4f4f4;
+  --color-text-secondary: rgba(0, 0, 0, 0.68);              /* #000000AD */
+  --color-text-on-dark-secondary: rgba(255, 255, 255, 0.74); /* #FFFFFFBD */
+  --color-rule-dashed: rgba(0, 0, 0, 0.35);                  /* ticket dashes, #00000059 */
+  --color-rule-on-dark: rgba(255, 255, 255, 0.2);            /* footer divider, derived */
+
+  /* type */
+  --font-heading: "Archivo", "Archivo Variable", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  /* shape */
+  --border-width: 2px;
+  --radius-md: 4px;
+  --radius-sm: 3px;                  /* checkboxes */
+
+  /* spacing (4px base) */
+  --space-1: 4px;  --space-2: 8px;   --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px;  --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-14: 56px; --space-18: 72px; --space-22: 88px;
+
+  /* layout */
+  --container-max: 1104px;
+  --gutter: 48px;
+  --tap-min: 44px;
+}
+@media (max-width: 959px) { :root { --gutter: 32px; } }
+@media (max-width: 639px) { :root { --gutter: 20px; } }
