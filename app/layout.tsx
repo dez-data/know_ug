@@ -13,7 +13,9 @@ const archivo = Archivo({
 });
 
 const atkinson = Atkinson_Hyperlegible_Next({
+  adjustFontFallback: false,
   display: "swap",
+  fallback: ["system-ui", "Arial", "sans-serif"],
   subsets: ["latin"],
   variable: "--font-atkinson",
   weight: ["400", "700"],
