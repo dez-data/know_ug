@@ -143,7 +143,7 @@ Keep interactions plain. Hover and focus exist to show something is clickable, n
 | `TicketRow` checkbox | Toggle | Real `<input type="checkbox">`. Checked: black fill, white tick, label unchanged. State persists in `localStorage` per guide. Initial state matches the design: first two rows ticked as sample. |
 | `LanguageSwitcher` item | Selected | Black bold text with 3px red underline. Unselected: secondary text color, transparent underline. |
 | `LanguageTile` | Selected | Yellow fill. Choosing a tile changes the language site-wide (same as the nav switcher). |
-| Language change | On select | Update URL (`?lang=lug`), cookie, and `<html lang>`. Announce "Language changed to {language}." in an `aria-live="polite"` region. Page content swaps without a full reload. |
+| Language change | On select | Navigate to the same page under the new language URL (`/lug/...`, `/nyn/...`, `/ach/...`, or unprefixed for English). Switchers and tiles are real links. `<html lang>` comes from the URL. Announce "Language changed to {language}." in an `aria-live="polite"` region after navigation. |
 | Ticket status | Value missing | Show "Confirm at the office" in red. Never leave a row blank. |
 
 ---
@@ -177,7 +177,7 @@ Design phone-first at 360px. Layouts below are new decisions, because the Framer
 - **Missing data:** any missing field shows "Confirm at the office". The passport guide's agency slot must show the agency name, not "Confirm at the office" (a bug in the Framer version).
 - **Many guides:** the list is a simple vertical list and scales. No pagination until there are more than about 12 guides.
 - **Slow connection:** all content renders from the server with no client fetch needed to show a guide. No images. Fonts swap. Language change must not block on a network call (translations are pre-built).
-- **JavaScript off:** guides, language links (`?lang=`), and checkboxes still work.
+- **JavaScript off:** guides, language links (plain links to `/lug/...` etc.), and checkboxes still work.
 - **Translation unavailable:** show English and the notice from `UX_COPY.md`.
 - **Very small screens (320px):** buttons wrap their labels, nothing overflows, tap targets remain 44px.
 - **Right-to-left:** not needed for these languages.
@@ -253,6 +253,7 @@ The guides page is a **list of all guides**, and it works while every guide is s
 |---|---|
 | Placement | In the action column above the read time on desktop, on its own line under the summary on phones |
 | Unverified | Text "Not yet verified", `ui-small` (14px, 600), `--color-red` |
+| Partly verified | Text "Partly verified", `ui-small`, `--color-black`, marker half-filled |
 | Verified | Text "Verified {date}", `ui-small`, `--color-black` |
 | Not color alone | Add a small square marker before the text: hollow (red outline) for unverified, filled black for verified |
 | Source of truth | Derived from the guide data, never hardcoded |

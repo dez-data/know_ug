@@ -146,11 +146,14 @@ Structure for every message: what happened, why, what to do.
 | Index heading | Guides |
 | Index intro | Every guide covers the same six things. None are verified yet, so details show "Confirm at the office" until they are. |
 | Row status, unverified | Not yet verified |
+| Row status, partly verified | Partly verified |
 | Row status, verified | Verified {date} |
 | Unverified notice title | This guide isn't verified yet. |
 | Unverified notice body | We haven't checked these details against the official source, so we aren't showing them. Confirm at the office before you go. |
 | Unverified questions heading | Ask at the office |
 | Unverified questions | Is this the right office for my application? / Do I need original documents, copies, or both? / What should I bring if I have to come back? |
+| Partly verified notice title | Some details aren't verified yet. |
+| Partly verified notice body | Details marked "Confirm at the office" haven't been checked against the official source. Confirm them at the office before you go. |
 | Link: general prep | Prepare for any office visit |
 | Link: assistant | Ask Crane |
 
@@ -309,6 +312,12 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "guide.unverified.body": "We haven’t checked these details against the official source, so we aren’t showing them. Confirm at the office before you go.",
   "guide.unverified.ask": "Ask at the office",
   "guide.unverified.prep": "Prepare for any office visit",
-  "guide.unverified.crane": "Ask Crane"
+  "guide.unverified.crane": "Ask Crane",
+  "guide.partial.title": "Some details aren’t verified yet.",
+  "guide.partial.body": "Details marked “Confirm at the office” haven’t been checked against the official source. Confirm them at the office before you go.",
+  "status.partial": "Partly verified",
+  "guide.sources.heading": "Sources",
+  "guide.sources.checked": "Last verified {date}",
+  "guide.sources.none": "No verified sources yet."
 }
 ```

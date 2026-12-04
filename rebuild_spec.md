@@ -66,7 +66,12 @@ Rule: where this spec and the screenshots disagree, the screenshots win for visu
 
 **Footer:** black. Flag stripe on top. Big yellow slogan "Make one trip, not two." Right side: two grey notice lines ("Sample content, not official. Confirm at the office." and "Translated by AI. Confirm details at the office."). A thin divider, then the wordmark on the left and the four language links on the right. Phone: stack everything, left-aligned, language links wrap.
 
-**Language state:** one global language (`en`, `lug`, `nyn`, `ach`), stored in `localStorage` and a cookie, applied on every page. Changing it re-renders the whole page, including Crane.
+**Language state (decision: the language lives in the URL).** Four languages: `en`, `lug`, `nyn`, `ach`. English uses unprefixed URLs (`/`, `/guides`, `/ask`). The others use a path prefix (`/lug`, `/lug/guides/apply-national-id`, `/nyn/ask`, `/ach`). Every page is **statically generated per language** (`app/[lang]/...` with `generateStaticParams` and `dynamicParams = false`), so the correct `<html lang>` is in the HTML, pages load fast on slow connections, each page ships only its own language, links shared on WhatsApp open in the sender's language, and everything works with JavaScript off. Do **not** use `headers()`, `cookies()`, or `searchParams` in layouts or pages, because they make routes dynamic. There is no language cookie: the URL is the single source of truth. (Trade-off: a returning visitor lands on English unless they open a language link or bookmark one. Remembering a choice can be added later.)
+- `proxy.ts` only routes: requests without a language prefix are rewritten to `/en/...`; `/en/...` is redirected to the unprefixed URL; other valid prefixes pass through; static assets, `_next`, and `api` are skipped.
+- Language switchers and tiles are plain links to the same page under the other prefix (a `localizedHref(lang, path)` helper builds all internal links).
+- `<html lang>` codes: `en`, `lg` (for Luganda, `lug` in URLs), `nyn`, `ach`.
+- Until a language has real translations, its pages render the English strings, show the "This guide isn't translated yet. Showing the English version." notice, and set `noindex`. Add canonical and `hreflang` alternates for each page.
+- Changing language navigates to the new URL, so the whole page, including Crane, renders in that language.
 
 ---
 
@@ -174,9 +179,11 @@ Phone: the intro is short (icon, H1, one line). The panel becomes a **full-heigh
 Suggested folders:
 ```
 /app
-  /page.tsx                  home
-  /ask/page.tsx              Crane page
-  /guides/[slug]/page.tsx    guide page
+  /[lang]/layout.tsx         root layout (html lang), generateStaticParams for en, lug, nyn, ach
+  /[lang]/page.tsx           home
+  /[lang]/guides/page.tsx    guides index
+  /[lang]/guides/[slug]/page.tsx   guide page
+  /[lang]/ask/page.tsx       Crane page
   /api/translate/route.ts    server-side Sunbird translation
   /api/crane/route.ts        grounded chat
   /api/stt/route.ts          speech to text (later)
@@ -190,7 +197,18 @@ Suggested folders:
 /design-reference            the Framer PDFs and HTML
 ```
 
-**Guide data fields:** `slug`, `title`, `agency`, `category`, `summary`, `readMinutes`, `sections` (six keys: bring, fees, where, time, rejection, source), and per section `status` (`verified` or `unverified`), `sourceUrl`, `lastVerified`. Unverified or empty fields render as "Confirm at the office". Never invent content.
+**Guide data (one JSON file per guide in `/content/guides/`):**
+- Identity: `slug` (matches the filename), `kind` (`process` or `general`), `title`, `agency`, `category`, `summary`, `readMinutes`.
+- `sections`: five stored sections, `bring`, `fees`, `where`, `time`, `rejection`. Each has `status` (`unverified` or `verified`), `items` (list of short plain-language strings), `sources` (list of `{label, url, type: official|secondary, accessed}`), `lastVerified` (ISO date or null), `verifiedBy` (name or null). The sixth heading, "Source and last verified", is **derived** from the sources and dates of the verified sections, not stored.
+- `draft`: collected-but-unchecked material (`collectedOn`, and per section `items`, `sources`, `conflicts`). **Draft content is never shown to visitors and never used by Crane.** It exists so research can be reviewed and then promoted.
+- Overall guide status: `verified` if all five sections are verified, `partial` if some are, `unverified` if none.
+
+**Verification rules (enforced by `npm run validate:guides`, which also runs before every build):**
+1. A section can be `verified` only if it has items, at least one source of type `official`, a valid `lastVerified` date that is not in the future, and a `verifiedBy` name.
+2. An `unverified` section must have empty `items`. Unchecked material goes in `draft`, never in `items`.
+3. Source URLs must be `https`. Content is paraphrased, not copied from source pages.
+4. A secondary source (news, blog, third-party site) can support a draft but can never alone make a section verified.
+5. Unverified or empty fields render as "Confirm at the office". Never invent content.
 
 ---
 

@@ -4,6 +4,12 @@ const englishPrefix = /^\/en(?:\/|$)/;
 const localizedPrefix = /^\/(?:lug|nyn|ach)(?:\/|$)/;
 const staticFilePath = /(?:^|\/)[^/]+\.[^/]+(?:\/|$)/;
 
+function addRouteLanguage(request: NextRequest, language: string) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-route-language", language);
+  return requestHeaders;
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -24,12 +30,17 @@ export function proxy(request: NextRequest) {
   }
 
   if (localizedPrefix.test(pathname)) {
-    return NextResponse.next();
+    const language = pathname.split("/")[1];
+    return NextResponse.next({
+      request: { headers: addRouteLanguage(request, language) },
+    });
   }
 
   const destination = request.nextUrl.clone();
   destination.pathname = `/en${pathname === "/" ? "" : pathname}`;
-  return NextResponse.rewrite(destination);
+  return NextResponse.rewrite(destination, {
+    request: { headers: addRouteLanguage(request, "en") },
+  });
 }
 
 export const config = {

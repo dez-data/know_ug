@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   experimental: {
     agentUpgrade: false,
+    globalNotFound: true,
   },
   turbopack: {
     root: process.cwd(),

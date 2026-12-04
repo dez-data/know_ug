@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Archivo, Atkinson_Hyperlegible_Next } from "next/font/google";
 import { LanguageProvider } from "@/components/language-provider";
 import { DemoBar, Footer, Nav, SkipLink } from "@/components/shared-layout";
+import { archivoFont, atkinsonFont } from "@/lib/fonts";
 import { getLocalizedMetadata } from "@/lib/metadata";
 import {
   htmlLanguageCodes,
@@ -13,22 +13,6 @@ import {
 } from "@/lib/languages";
 import { t } from "@/lib/i18n";
 import "../globals.css";
-
-const archivo = Archivo({
-  display: "swap",
-  subsets: ["latin"],
-  variable: "--font-archivo",
-  weight: "variable",
-});
-
-const atkinson = Atkinson_Hyperlegible_Next({
-  adjustFontFallback: false,
-  display: "swap",
-  fallback: ["system-ui", "Arial", "sans-serif"],
-  subsets: ["latin"],
-  variable: "--font-atkinson",
-  weight: ["400", "700"],
-});
 
 export const dynamicParams = false;
 
@@ -61,7 +45,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
   return (
     <html
       lang={htmlLanguageCodes[lang]}
-      className={`${archivo.variable} ${atkinson.variable}`}
+      className={`${archivoFont.variable} ${atkinsonFont.variable}`}
     >
       <body>
         <LanguageProvider lang={lang}>
