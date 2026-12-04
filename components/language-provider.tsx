@@ -4,18 +4,26 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState,
+  useRef,
   type ReactNode,
 } from "react";
-import english from "@/content/ui/en.json";
 import { getLanguageName, type Language } from "@/lib/languages";
+import { t } from "@/lib/i18n";
 
 type LanguageContextValue = {
   language: Language;
-  selectLanguage: (language: Language) => void;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
+const languageAnnouncementKey = "know-uganda:pending-language-announcement";
+
+export function queueLanguageAnnouncement(language: Language): void {
+  try {
+    window.sessionStorage.setItem(languageAnnouncementKey, language);
+  } catch {
+    // Language links remain functional when session storage is unavailable.
+  }
+}
 
 export function LanguageProvider({
   children,
@@ -24,26 +32,29 @@ export function LanguageProvider({
   children: ReactNode;
   lang: Language;
 }) {
-  const [language, setLanguage] = useState(lang);
-  const [announcement, setAnnouncement] = useState("");
+  const announcement = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    document.cookie = `lang=${language}; Path=/; SameSite=Lax`;
-    document.documentElement.lang = language;
-  }, [language]);
-
-  function selectLanguage(nextLanguage: Language) {
-    setLanguage(nextLanguage);
-    setAnnouncement(
-      english["lang.changed"].replace("{language}", getLanguageName(nextLanguage)),
-    );
-  }
+    try {
+      const requestedLanguage = window.sessionStorage.getItem(
+        languageAnnouncementKey,
+      );
+      window.sessionStorage.removeItem(languageAnnouncementKey);
+      if (requestedLanguage === lang) {
+        if (announcement.current) {
+          announcement.current.textContent = t(lang, "lang.changed", {
+            language: getLanguageName(lang),
+          });
+        }
+      }
+    } catch {
+      return;
+    }
+  }, [lang]);
 
   return (
-    <LanguageContext.Provider value={{ language, selectLanguage }}>
-      <span className="visually-hidden" aria-live="polite">
-        {announcement}
-      </span>
+    <LanguageContext.Provider value={{ language: lang }}>
+      <span ref={announcement} className="visually-hidden" aria-live="polite" />
       {children}
     </LanguageContext.Provider>
   );

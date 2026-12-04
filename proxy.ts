@@ -1,37 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const languages = new Set(["en", "lug", "nyn", "ach"]);
+const englishPrefix = /^\/en(?:\/|$)/;
+const localizedPrefix = /^\/(?:lug|nyn|ach)(?:\/|$)/;
+const staticFilePath = /(?:^|\/)[^/]+\.[^/]+(?:\/|$)/;
 
 export function proxy(request: NextRequest) {
-  const queryLanguage = request.nextUrl.searchParams.get("lang");
-  const cookieLanguage = request.cookies.get("lang")?.value;
-  const validQueryLanguage =
-    queryLanguage !== null && languages.has(queryLanguage);
-  const validCookieLanguage =
-    cookieLanguage !== undefined && languages.has(cookieLanguage);
-  const language = validQueryLanguage
-    ? queryLanguage
-    : validCookieLanguage
-      ? cookieLanguage
-      : "en";
+  const { pathname } = request.nextUrl;
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-selected-language", language);
-
-  const response = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
-
-  if (languages.has(queryLanguage ?? "") && queryLanguage !== cookieLanguage) {
-    response.cookies.set("lang", language, {
-      path: "/",
-      sameSite: "lax",
-    });
+  if (
+    pathname === "/_next" ||
+    pathname.startsWith("/_next/") ||
+    pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    staticFilePath.test(pathname)
+  ) {
+    return NextResponse.next();
   }
 
-  return response;
+  if (englishPrefix.test(pathname)) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = pathname.replace(englishPrefix, "/") || "/";
+    return NextResponse.redirect(destination, 308);
+  }
+
+  if (localizedPrefix.test(pathname)) {
+    return NextResponse.next();
+  }
+
+  const destination = request.nextUrl.clone();
+  destination.pathname = `/en${pathname === "/" ? "" : pathname}`;
+  return NextResponse.rewrite(destination);
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/:path*"],
 };

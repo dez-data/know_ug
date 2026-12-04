@@ -1,28 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import english from "@/content/ui/en.json";
-import { getLanguageName, languages, type Language } from "@/lib/languages";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  getLanguageName,
+  languages,
+  localizedHref,
+  type Language,
+} from "@/lib/languages";
+import { t } from "@/lib/i18n";
 import { Icon } from "@/components/icons";
-import { useLanguage } from "@/components/language-provider";
+import {
+  queueLanguageAnnouncement,
+  useLanguage,
+} from "@/components/language-provider";
 
 export type LanguageSwitcherProps = {
+  lang: Language;
   variant: "nav" | "menu" | "footer";
   onSelect?: () => void;
 };
 
-export function SkipLink() {
+export function SkipLink({ lang }: { lang: Language }) {
   return (
     <a className="skip-link" href="#main">
-      {english.skip}
+      {t(lang, "skip")}
     </a>
   );
 }
 
-export function DemoBar() {
-  return <div className="demo-bar">{english["demo.notice"]}</div>;
+export function DemoBar({ lang }: { lang: Language }) {
+  return <div className="demo-bar">{t(lang, "demo.notice")}</div>;
 }
 
 export function FlagStripe({ className = "" }: { className?: string }) {
@@ -38,40 +47,37 @@ export function FlagStripe({ className = "" }: { className?: string }) {
   );
 }
 
-export function LanguageSwitcher({ variant, onSelect }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ lang, variant, onSelect }: LanguageSwitcherProps) {
   const pathname = usePathname() ?? "/";
-  const router = useRouter();
-  const { language: selectedLanguage, selectLanguage } = useLanguage();
-
-  function chooseLanguage(event: MouseEvent<HTMLAnchorElement>, language: Language) {
-    event.preventDefault();
-    const params = new URLSearchParams(window.location.search);
-    params.set("lang", language);
-    const destination = `${pathname}?${params.toString()}`;
-
-    selectLanguage(language);
-    onSelect?.();
-    router.replace(destination, { scroll: false });
-  }
+  const { language: selectedLanguage } = useLanguage();
 
   return (
-    <div className={`language-switcher language-switcher--${variant}`} role="group" aria-label={english["lang.group"]}>
+    <div
+      className={`language-switcher language-switcher--${variant}`}
+      role="group"
+      aria-label={t(lang, "lang.group")}
+    >
       {languages.map((language) => (
-        <a
+        <Link
           aria-current={selectedLanguage === language ? "true" : undefined}
           className="language-link"
-          href={`${pathname}?lang=${language}`}
+          href={localizedHref(language, pathname)}
           key={language}
-          onClick={(event) => chooseLanguage(event, language)}
+          onClick={() => {
+            if (selectedLanguage !== language) {
+              queueLanguageAnnouncement(language);
+            }
+            onSelect?.();
+          }}
         >
           {getLanguageName(language)}
-        </a>
+        </Link>
       ))}
     </div>
   );
 }
 
-export function Nav() {
+export function Nav({ lang }: { lang: Language }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -99,34 +105,41 @@ export function Nav() {
     <header className="site-header">
       <nav className="site-nav" aria-label="Main">
         <div className="nav-inner">
-          <Link className="brand" href="/" onClick={closeMenu} aria-label="know_uganda">
+          <Link
+            className="brand"
+            href={localizedHref(lang, "/")}
+            onClick={closeMenu}
+            aria-label="know_uganda"
+          >
             <span className="brand-mark">k</span>
             <span className="brand-wordmark">know_uganda</span>
           </Link>
 
           <div className="desktop-nav">
-            <Link className="nav-link" href="/guides">
-              {english["nav.guides"]}
+            <Link className="nav-link" href={localizedHref(lang, "/guides")}>
+              {t(lang, "nav.guides")}
             </Link>
-            <Link className="nav-link" href="/#covers">
-              {english["nav.covers"]}
+            <Link className="nav-link" href={localizedHref(lang, "/#covers")}>
+              {t(lang, "nav.covers")}
             </Link>
-            <Link className="ask-button" href="/ask">
+            <Link className="ask-button" href={localizedHref(lang, "/ask")}>
               <Icon name="bird" size={20} />
-              <span>{english["nav.ask"]}</span>
+              <span>{t(lang, "nav.ask")}</span>
             </Link>
-            <LanguageSwitcher variant="nav" />
+            <LanguageSwitcher lang={lang} variant="nav" />
           </div>
 
           <div className="mobile-nav-actions">
-            <Link className="ask-button" href="/ask">
+            <Link className="ask-button" href={localizedHref(lang, "/ask")}>
               <Icon name="bird" size={20} />
-              <span>{english["nav.ask"]}</span>
+              <span>{t(lang, "nav.ask")}</span>
             </Link>
             <button
               aria-controls="mobile-menu"
               aria-expanded={menuOpen}
-              aria-label={menuOpen ? english["nav.menu.close"] : english["nav.menu.open"]}
+              aria-label={
+                menuOpen ? t(lang, "nav.menu.close") : t(lang, "nav.menu.open")
+              }
               className="menu-button"
               onClick={() => setMenuOpen((open) => !open)}
               ref={menuButton}
@@ -143,13 +156,21 @@ export function Nav() {
             inert={!menuOpen}
           >
             <div className="mobile-menu-content">
-              <Link className="mobile-menu-link" href="/guides" onClick={closeMenu}>
-                {english["nav.guides"]}
+              <Link
+                className="mobile-menu-link"
+                href={localizedHref(lang, "/guides")}
+                onClick={closeMenu}
+              >
+                {t(lang, "nav.guides")}
               </Link>
-              <Link className="mobile-menu-link" href="/#covers" onClick={closeMenu}>
-                {english["nav.covers"]}
+              <Link
+                className="mobile-menu-link"
+                href={localizedHref(lang, "/#covers")}
+                onClick={closeMenu}
+              >
+                {t(lang, "nav.covers")}
               </Link>
-              <LanguageSwitcher variant="menu" onSelect={closeMenu} />
+              <LanguageSwitcher lang={lang} variant="menu" onSelect={closeMenu} />
             </div>
           </div>
         </div>
@@ -158,22 +179,22 @@ export function Nav() {
   );
 }
 
-export function Footer() {
+export function Footer({ lang }: { lang: Language }) {
   return (
     <footer className="site-footer">
       <FlagStripe className="footer-stripe" />
       <div className="footer-inner">
         <div className="footer-top">
-          <p className="footer-slogan">{english["footer.slogan"]}</p>
+          <p className="footer-slogan">{t(lang, "footer.slogan")}</p>
           <div className="footer-notes">
-            <p>{english["demo.notice"]}</p>
-            <p>{english["ai.translated"]}</p>
+            <p>{t(lang, "demo.notice")}</p>
+            <p>{t(lang, "ai.translated")}</p>
           </div>
         </div>
         <div className="footer-divider" />
         <div className="footer-bottom">
           <span className="footer-wordmark">know_uganda</span>
-          <LanguageSwitcher variant="footer" />
+          <LanguageSwitcher lang={lang} variant="footer" />
         </div>
       </div>
     </footer>

@@ -104,5 +104,11 @@
   "guide.unverified.body": "We haven’t checked these details against the official source, so we aren’t showing them. Confirm at the office before you go.",
   "guide.unverified.ask": "Ask at the office",
   "guide.unverified.prep": "Prepare for any office visit",
-  "guide.unverified.crane": "Ask Crane"
+  "guide.unverified.crane": "Ask Crane",
+  "guide.partial.title": "Some details aren’t verified yet.",
+  "guide.partial.body": "Details marked “Confirm at the office” haven’t been checked against the official source. Confirm them at the office before you go.",
+  "status.partial": "Partly verified",
+  "guide.sources.heading": "Sources",
+  "guide.sources.checked": "Last verified {date}",
+  "guide.sources.none": "No verified sources yet."
 }

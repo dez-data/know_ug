@@ -1,0 +1,26 @@
+{
+  "slug": "apply-national-id",
+  "kind": "process",
+  "title": "Apply for a National ID",
+  "agency": "NIRA",
+  "category": "Identity",
+  "summary": "What to bring, what it costs and where to go to apply for a National ID with NIRA.",
+  "readMinutes": 4,
+  "sections": {
+    "bring": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
+    "fees": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
+    "where": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
+    "time": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
+    "rejection": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null }
+  },
+  "draft": {
+    "collectedOn": null,
+    "sections": {
+      "bring": { "items": [], "sources": [], "conflicts": [] },
+      "fees": { "items": [], "sources": [], "conflicts": [] },
+      "where": { "items": [], "sources": [], "conflicts": [] },
+      "time": { "items": [], "sources": [], "conflicts": [] },
+      "rejection": { "items": [], "sources": [], "conflicts": [] }
+    }
+  }
+}

@@ -1,51 +1,63 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import english from "@/content/ui/en.json";
-import { useLanguage } from "@/components/language-provider";
-import { getLanguageName, languages, type Language } from "@/lib/languages";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  getLanguageName,
+  languages,
+  localizedHref,
+  type Language,
+} from "@/lib/languages";
+import { t } from "@/lib/i18n";
+import {
+  queueLanguageAnnouncement,
+  useLanguage,
+} from "@/components/language-provider";
 
 export function LanguageTile({
   label,
+  language,
   selected,
-  onSelect,
+  href,
 }: {
   label: string;
+  language: Language;
   selected: boolean;
-  onSelect: () => void;
+  href: string;
 }) {
   return (
-    <button
-      aria-pressed={selected}
+    <Link
+      aria-current={selected ? "page" : undefined}
       className="language-tile"
-      onClick={onSelect}
-      type="button"
+      href={href}
+      onClick={() => {
+        if (!selected) {
+          queueLanguageAnnouncement(language);
+        }
+      }}
     >
       {label}
-    </button>
+    </Link>
   );
 }
 
 export function LanguageTiles() {
   const pathname = usePathname() ?? "/";
-  const router = useRouter();
-  const { language, selectLanguage } = useLanguage();
-
-  function chooseLanguage(nextLanguage: Language) {
-    const params = new URLSearchParams(window.location.search);
-    params.set("lang", nextLanguage);
-    selectLanguage(nextLanguage);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }
+  const { language } = useLanguage();
 
   return (
-    <div className="language-tiles" role="group" aria-label={english["lang.group"]}>
+    <div
+      className="language-tiles"
+      role="group"
+      aria-label={t(language, "lang.group")}
+    >
       {languages.map((item) => (
         <LanguageTile
+          href={localizedHref(item, pathname)}
           key={item}
           label={getLanguageName(item)}
+          language={item}
           selected={language === item}
-          onSelect={() => chooseLanguage(item)}
         />
       ))}
     </div>
