@@ -16,8 +16,8 @@ import {
 import { useCrane, useVisualViewportHeight } from "@/components/crane/use-crane";
 import { craneConfig } from "@/lib/crane/config";
 import type { Guide } from "@/lib/guides";
-import { t } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
+import { useCraneStrings } from "@/components/crane/strings";
 
 export default function CranePanel({
   lang,
@@ -26,6 +26,7 @@ export default function CranePanel({
   lang: Language;
   guides: Guide[];
 }) {
+  const strings = useCraneStrings();
   const chat = useCrane(lang, guides);
   const inputRef = useRef<HTMLInputElement>(null);
   const retryButtonRef = useRef<HTMLButtonElement>(null);
@@ -62,10 +63,10 @@ export default function CranePanel({
   }, [chat.transcript, chat.view]);
 
   const suggestions = [
-    t(lang, "crane.chip1"),
-    t(lang, "crane.chip2"),
-    t(lang, "crane.chip3"),
-    t(lang, "crane.chip4"),
+    strings.t("crane.chip1"),
+    strings.t("crane.chip2"),
+    strings.t("crane.chip3"),
+    strings.t("crane.chip4"),
   ];
 
   const composer = chat.view === "listening" ? null : (
@@ -84,15 +85,13 @@ export default function CranePanel({
   return (
     <CranePanelShell
       composer={composer}
-      lang={lang}
       messagesRef={messagesRef}
     >
       {chat.transcript.length === 0 && chat.view === "welcome" && (
         <>
-          <WelcomeMessage lang={lang} />
+          <WelcomeMessage />
           <SuggestionChips
-            label={t(lang, "crane.try")}
-            lang={lang}
+            label={strings.t("crane.try")}
             onSelect={(question) => void chat.sendQuestion(question)}
             questions={suggestions}
           />
@@ -110,7 +109,7 @@ export default function CranePanel({
           />
         ),
       )}
-      {chat.view === "thinking" && <ThinkingMessage lang={lang} />}
+      {chat.view === "thinking" && <ThinkingMessage />}
       {chat.view === "error" && chat.errorCode && (
         <ErrorMessage
           code={chat.errorCode}
@@ -139,6 +138,7 @@ export function CranePage({
   lang: Language;
   guides: Guide[];
 }) {
+  const strings = useCraneStrings();
   return (
     <section className="crane-page">
       <div className="crane-page-intro">
@@ -146,8 +146,8 @@ export function CranePage({
           <Icon name="bird" size={48} />
         </div>
         <div className="crane-page-copy">
-          <h1>{t(lang, "crane.title")}</h1>
-          <p className="crane-page-description">{t(lang, "crane.intro")}</p>
+          <h1>{strings.t("crane.title")}</h1>
+          <p className="crane-page-description">{strings.t("crane.intro")}</p>
           <ul className="crane-page-points">
             {(["crane.point1", "crane.point2", "crane.point3"] as const).map(
               (key) => (
@@ -155,12 +155,12 @@ export function CranePage({
                   <span className="crane-point-checkbox" aria-hidden="true">
                     <Icon name="check" size={16} />
                   </span>
-                  {t(lang, key)}
+                  {strings.t(key)}
                 </li>
               ),
             )}
           </ul>
-          <p className="crane-page-ai-note">{t(lang, "crane.ai")}</p>
+          <p className="crane-page-ai-note">{strings.t("crane.ai")}</p>
         </div>
       </div>
       <CranePanel lang={lang} guides={guides} />

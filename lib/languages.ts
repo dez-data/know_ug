@@ -1,37 +1,60 @@
-export const languages = ["en", "lug", "nyn", "ach"] as const;
-export type Language = (typeof languages)[number];
+export const languageConfig = {
+  en: {
+    code: "en",
+    htmlLang: "en",
+    englishName: "English",
+    apiCode: "eng",
+    translationReady: false,
+  },
+  lug: {
+    code: "lug",
+    htmlLang: "lg",
+    englishName: "Luganda",
+    apiCode: "lug",
+    translationReady: false,
+  },
+  nyn: {
+    code: "nyn",
+    htmlLang: "nyn",
+    englishName: "Runyankole",
+    apiCode: "nyn",
+    translationReady: false,
+  },
+  ach: {
+    code: "ach",
+    htmlLang: "ach",
+    englishName: "Acholi",
+    apiCode: "ach",
+    translationReady: false,
+  },
+} as const;
 
-export const htmlLanguageCodes: Record<Language, string> = {
-  en: "en",
-  lug: "lg",
-  nyn: "nyn",
-  ach: "ach",
-};
-
-export const languageReady: Record<Language, boolean> = {
-  en: true,
-  lug: false,
-  nyn: false,
-  ach: false,
-};
-
-const languageNames: Record<Language, string> = {
-  en: "English",
-  lug: "Luganda",
-  nyn: "Runyankole",
-  ach: "Acholi",
-};
+export const languages = Object.keys(languageConfig) as Language[];
+export type Language = keyof typeof languageConfig;
 
 export function isLanguage(value: string): value is Language {
-  return languages.some((language) => language === value);
+  return Object.hasOwn(languageConfig, value);
 }
 
 export function getLanguageName(language: Language): string {
-  return languageNames[language];
+  return languageConfig[language].englishName;
+}
+
+export function getHtmlLanguageCode(language: Language): string {
+  return languageConfig[language].htmlLang;
+}
+
+export function getApiLanguageCode(language: Language): string {
+  return languageConfig[language].apiCode;
+}
+
+export function isTranslationReady(language: Language): boolean {
+  return languageConfig[language].translationReady;
 }
 
 export function localizedHref(language: Language, path: string): string {
-  const unprefixedPath = path.replace(/^\/(?:en|lug|nyn|ach)(?=\/|$)/, "") || "/";
+  const unprefixedPath =
+    path.replace(/^\/(?:en|lug|nyn|ach)(?=\/|$)/, "") || "/";
   const normalizedPath = unprefixedPath.startsWith("/")
     ? unprefixedPath
     : `/${unprefixedPath}`;

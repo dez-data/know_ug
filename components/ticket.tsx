@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import type { GuideSectionKey } from "@/lib/guides";
-import { t, type TranslationKey } from "@/lib/i18n";
-import type { Language } from "@/lib/languages";
 import { Checkbox } from "@/components/checkbox";
 import { FlagStripe } from "@/components/shared-layout";
 
@@ -11,14 +9,24 @@ type TicketSectionKey = GuideSectionKey | "source";
 
 const guideSlug = "apply-national-id";
 const storageKey = `know-uganda:checklist:${guideSlug}`;
-const rowCopy: { key: TicketSectionKey; labelKey: TranslationKey }[] = [
-  { key: "bring", labelKey: "six.bring" },
-  { key: "fees", labelKey: "six.fees" },
-  { key: "where", labelKey: "six.where" },
-  { key: "time", labelKey: "six.time" },
-  { key: "rejection", labelKey: "six.rejection" },
-  { key: "source", labelKey: "six.source" },
+const rowKeys: TicketSectionKey[] = [
+  "bring",
+  "fees",
+  "where",
+  "time",
+  "rejection",
+  "source",
 ];
+
+export type TicketCopy = {
+  legend: string;
+  bar: string;
+  tag: string;
+  title: string;
+  footer: string;
+  statusConfirm: string;
+  rowLabels: Record<TicketSectionKey, string>;
+};
 
 export function TicketBar({ label, tag }: { label: string; tag: string }) {
   return (
@@ -30,15 +38,15 @@ export function TicketBar({ label, tag }: { label: string; tag: string }) {
 }
 
 export function TicketRow({
-  lang,
   label,
+  statusLabel,
   checked,
   onChange,
   rowKey,
   statusBelow = false,
 }: {
-  lang: Language;
   label: string;
+  statusLabel: string;
   checked: boolean;
   onChange: () => void;
   rowKey: TicketSectionKey;
@@ -50,21 +58,14 @@ export function TicketRow({
     >
       <Checkbox variant="ticket" checked={checked} onChange={onChange} />
       <span className="ticket-row-label">{label}</span>
-      <span className="ticket-row-status">{t(lang, "status.confirm")}</span>
+      <span className="ticket-row-status">{statusLabel}</span>
     </label>
   );
 }
 
-export function Ticket({ lang }: { lang: Language }) {
+export function Ticket({ copy }: { copy: TicketCopy }) {
   const [checked, setChecked] = useState([true, true, false, false, false, false]);
   const [storageLoaded, setStorageLoaded] = useState(false);
-  const rows: { key: TicketSectionKey; label: string }[] = [
-    ...rowCopy.map(({ key, labelKey }) => ({
-      key,
-      label: t(lang, labelKey),
-    })),
-  ];
-
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -74,7 +75,7 @@ export function Ticket({ lang }: { lang: Language }) {
           const parsed: unknown = JSON.parse(saved);
           if (
             Array.isArray(parsed) &&
-            parsed.length === rowCopy.length &&
+            parsed.length === rowKeys.length &&
             parsed.every((value) => typeof value === "boolean")
           ) {
             setChecked(parsed);
@@ -104,17 +105,17 @@ export function Ticket({ lang }: { lang: Language }) {
 
   return (
     <fieldset className="ticket">
-      <legend className="visually-hidden">{t(lang, "ticket.legend")}</legend>
+      <legend className="visually-hidden">{copy.legend}</legend>
       <FlagStripe className="ticket-stripe" />
-      <TicketBar label={t(lang, "ticket.bar")} tag={t(lang, "ticket.tag")} />
-      <h2 className="ticket-title">{t(lang, "ticket.title")}</h2>
+      <TicketBar label={copy.bar} tag={copy.tag} />
+      <h2 className="ticket-title">{copy.title}</h2>
       <div className="ticket-rows">
-        {rows.map(({ key, label }, index) => (
+        {rowKeys.map((key, index) => (
           <TicketRow
             checked={checked[index]}
             key={key}
-            lang={lang}
-            label={label}
+            label={copy.rowLabels[key]}
+            statusLabel={copy.statusConfirm}
             rowKey={key}
             statusBelow={key === "time" || key === "rejection" || key === "source"}
             onChange={() =>
@@ -125,7 +126,7 @@ export function Ticket({ lang }: { lang: Language }) {
           />
         ))}
       </div>
-      <p className="ticket-footer">{t(lang, "ticket.footer")}</p>
+      <p className="ticket-footer">{copy.footer}</p>
     </fieldset>
   );
 }

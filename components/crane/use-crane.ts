@@ -16,6 +16,7 @@ import type {
 } from "@/lib/crane/types";
 import type { Guide } from "@/lib/guides";
 import type { Language } from "@/lib/languages";
+import { useCraneStrings } from "@/components/crane/strings";
 
 export type CraneTranscriptEntry =
   | { id: number; role: "user"; text: string }
@@ -24,6 +25,7 @@ export type CraneTranscriptEntry =
 export type CraneView = "welcome" | "thinking" | "answered" | "error" | "listening";
 
 export function useCrane(lang: Language, guides: Guide[]) {
+  const strings = useCraneStrings();
   const [view, setView] = useState<CraneView>("welcome");
   const [transcript, setTranscript] = useState<CraneTranscriptEntry[]>([]);
   const [input, setInput] = useState("");
@@ -31,7 +33,13 @@ export function useCrane(lang: Language, guides: Guide[]) {
   const [resumeView, setResumeView] = useState<"welcome" | "answered">("welcome");
   const inFlight = useRef(false);
   const nextId = useRef(0);
-  const ask = useMemo(() => createMockAsker(guides), [guides]);
+  const ask = useMemo(
+    () =>
+      createMockAsker(guides, (_language, key, vars) =>
+        strings.t(key, vars),
+      ),
+    [guides, strings],
+  );
 
   const sendQuestion = useCallback(
     async (rawQuestion: string) => {

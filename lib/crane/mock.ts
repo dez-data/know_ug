@@ -1,7 +1,13 @@
-import { t } from "@/lib/i18n";
 import type { Guide, GuideSectionKey } from "@/lib/guides";
 import { craneConfig } from "@/lib/crane/config";
 import type { CraneErrorCode, CraneLanguage, CraneRequest, CraneResult } from "@/lib/crane/types";
+import type { CraneStringKey } from "@/lib/crane/strings-types";
+
+type CraneTranslator = (
+  language: CraneLanguage,
+  key: CraneStringKey,
+  vars?: Record<string, string | number>,
+) => string;
 
 type TopicMatch = {
   section: GuideSectionKey;
@@ -134,24 +140,33 @@ function getErrorCode(message: string): CraneErrorCode | undefined {
   return triggers[message.trim().toLowerCase()];
 }
 
-function getUnverifiedQuestions(language: CraneLanguage): string[] {
+function getUnverifiedQuestions(
+  language: CraneLanguage,
+  translate: CraneTranslator,
+): string[] {
   return [
-    t(language, "crane.answer.q1"),
-    t(language, "crane.answer.q2"),
-    t(language, "crane.answer.q3"),
+    translate(language, "crane.answer.q1"),
+    translate(language, "crane.answer.q2"),
+    translate(language, "crane.answer.q3"),
   ];
 }
 
-function getOffTopicQuestions(language: CraneLanguage): string[] {
+function getOffTopicQuestions(
+  language: CraneLanguage,
+  translate: CraneTranslator,
+): string[] {
   return [
-    t(language, "crane.chip1"),
-    t(language, "crane.chip2"),
-    t(language, "crane.chip3"),
-    t(language, "crane.chip4"),
+    translate(language, "crane.chip1"),
+    translate(language, "crane.chip2"),
+    translate(language, "crane.chip3"),
+    translate(language, "crane.chip4"),
   ];
 }
 
-export function createMockAsker(guides: Guide[]) {
+export function createMockAsker(
+  guides: Guide[],
+  translate: CraneTranslator,
+) {
   return async function askCrane(request: CraneRequest): Promise<CraneResult> {
     await new Promise((resolve) => setTimeout(resolve, 1200));
 
@@ -172,10 +187,15 @@ export function createMockAsker(guides: Guide[]) {
       const kind = isAdministrative ? "notcovered" : "offtopic";
       return {
         kind,
-        text: t(request.lang, `crane.answer.${kind}`),
+        text: translate(request.lang, `crane.answer.${kind}`),
         sources: [],
         ...(kind === "offtopic"
-          ? { suggestedQuestions: getOffTopicQuestions(request.lang) }
+          ? {
+              suggestedQuestions: getOffTopicQuestions(
+                request.lang,
+                translate,
+              ),
+            }
           : {}),
       };
     }
@@ -184,7 +204,7 @@ export function createMockAsker(guides: Guide[]) {
     if (!topic) {
       return {
         kind: "notcovered",
-        text: t(request.lang, "crane.answer.notcovered"),
+        text: translate(request.lang, "crane.answer.notcovered"),
         sources: [],
       };
     }
@@ -201,10 +221,12 @@ export function createMockAsker(guides: Guide[]) {
     if (section.status !== "verified") {
       return {
         kind: "unverified",
-        text: t(request.lang, "crane.answer.unverified", { topic: topic.label }),
+        text: translate(request.lang, "crane.answer.unverified", {
+          topic: topic.label,
+        }),
         topic: topic.label,
         sources: [source],
-        suggestedQuestions: getUnverifiedQuestions(request.lang),
+        suggestedQuestions: getUnverifiedQuestions(request.lang, translate),
       };
     }
 

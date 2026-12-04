@@ -10,8 +10,9 @@ import {
 import { FlagStripe, LanguageSwitcher } from "@/components/shared-layout";
 import { Icon } from "@/components/icons";
 import { formatDate } from "@/lib/format-date";
-import { localizedHref, getLanguageName, type Language } from "@/lib/languages";
-import { t, type TranslationKey } from "@/lib/i18n";
+import { localizedHref, type Language } from "@/lib/languages";
+import type { CraneStringKey } from "@/lib/crane/strings-types";
+import { useCraneStrings } from "@/components/crane/strings";
 import { craneConfig } from "@/lib/crane/config";
 import type {
   CraneErrorCode,
@@ -19,22 +20,21 @@ import type {
 } from "@/lib/crane/types";
 
 export function CranePanelShell({
-  lang,
   children,
   composer,
   messagesRef,
   preview = false,
 }: {
-  lang: Language;
   children: ReactNode;
   composer?: ReactNode;
   messagesRef?: RefObject<HTMLDivElement | null>;
   preview?: boolean;
 }) {
+  const strings = useCraneStrings();
   return (
     <section
       className={`crane-panel${preview ? " crane-panel--preview" : ""}`}
-      aria-label={t(lang, "crane.name")}
+      aria-label={strings.t("crane.name")}
     >
       <FlagStripe className="crane-panel-stripe" />
       <header className="crane-panel-header">
@@ -43,11 +43,14 @@ export function CranePanelShell({
             <Icon name="bird" size={24} />
           </span>
           <div className="crane-panel-brand-copy">
-            <h2>{t(lang, "crane.name")}</h2>
-            <p>{t(lang, "crane.subtitle")}</p>
+            <h2>{strings.t("crane.name")}</h2>
+            <p>{strings.t("crane.subtitle")}</p>
           </div>
         </div>
-        <LanguageSwitcher lang={lang} variant="crane" />
+        <LanguageSwitcher
+          languageLabel={strings.languageGroup}
+          variant="crane"
+        />
       </header>
       <div
         aria-live="polite"
@@ -64,16 +67,13 @@ export function CranePanelShell({
   );
 }
 
-export function CraneMessage({
-  lang,
-  children,
-}: {
-  lang: Language;
-  children: ReactNode;
-}) {
+export function CraneMessage({ children }: { children: ReactNode }) {
+  const strings = useCraneStrings();
   return (
     <article className="crane-message">
-      <strong className="crane-message-label">{t(lang, "crane.name")}</strong>
+      <strong className="crane-message-label">
+        {strings.t("crane.name")}
+      </strong>
       <div className="crane-message-copy">{children}</div>
     </article>
   );
@@ -83,28 +83,28 @@ export function UserMessage({ text }: { text: string }) {
   return <div className="crane-user-message">{text}</div>;
 }
 
-export function WelcomeMessage({ lang }: { lang: Language }) {
+export function WelcomeMessage() {
+  const strings = useCraneStrings();
   return (
-    <CraneMessage lang={lang}>
-      <p>{t(lang, "crane.welcome")}</p>
+    <CraneMessage>
+      <p>{strings.t("crane.welcome")}</p>
     </CraneMessage>
   );
 }
 
 export function SuggestionChips({
-  lang,
   questions,
   onSelect,
   label,
 }: {
-  lang: Language;
   questions: string[];
   onSelect: (question: string) => void;
   label?: string;
 }) {
+  const strings = useCraneStrings();
   return (
     <div
-      aria-label={label ?? t(lang, "crane.try")}
+      aria-label={label ?? strings.t("crane.try")}
       className="crane-suggestions"
       role="group"
     >
@@ -126,16 +126,17 @@ export function SuggestionChips({
   );
 }
 
-export function ThinkingMessage({ lang }: { lang: Language }) {
+export function ThinkingMessage() {
+  const strings = useCraneStrings();
   return (
-    <CraneMessage lang={lang}>
+    <CraneMessage>
       <div className="crane-thinking">
         <span className="crane-thinking-squares" aria-hidden="true">
           <i />
           <i />
           <i />
         </span>
-        <p>{t(lang, "crane.thinking")}</p>
+        <p>{strings.t("crane.thinking")}</p>
       </div>
     </CraneMessage>
   );
@@ -144,18 +145,18 @@ export function ThinkingMessage({ lang }: { lang: Language }) {
 function getSourceStatusLabel(
   status: CraneResponse["sources"][number]["status"],
   lastVerified: string | null,
-  lang: Language,
+  translate: ReturnType<typeof useCraneStrings>["t"],
 ): string {
   if (status === "verified") {
     if (!lastVerified) {
       throw new Error("A verified Crane source must include its verification date.");
     }
-    return t(lang, "status.verified", { date: formatDate(lastVerified) });
+    return translate("status.verified", { date: formatDate(lastVerified) });
   }
   if (status === "partial") {
-    return t(lang, "status.partial");
+    return translate("status.partial");
   }
-  return t(lang, "status.unverified");
+  return translate("status.unverified");
 }
 
 function sourceStatusTranslationKey(
@@ -175,12 +176,13 @@ export function AnswerMessage({
   onSuggestion?: (question: string) => void;
   previewVoiceControls?: boolean;
 }) {
+  const strings = useCraneStrings();
   const voiceEnabled = craneConfig.voiceEnabled;
   const questions = response.suggestedQuestions ?? [];
 
   return (
     <div className="crane-answer">
-      <CraneMessage lang={lang}>
+      <CraneMessage>
         <p className="crane-answer-text">{response.text}</p>
         {response.kind === "unverified" && questions.length > 0 && (
           <ul className="crane-answer-questions">
@@ -192,33 +194,39 @@ export function AnswerMessage({
           </ul>
         )}
         {response.kind === "offtopic" && onSuggestion && questions.length > 0 && (
-          <SuggestionChips lang={lang} questions={questions} onSelect={onSuggestion} />
+          <SuggestionChips questions={questions} onSelect={onSuggestion} />
         )}
         {response.sources.map((source) => (
           <div className="crane-answer-source" key={source.slug}>
             <div className="crane-answer-source-copy">
-              <span>{t(lang, "crane.source")}</span>
+              <span>{strings.t("crane.source")}</span>
               <strong>{source.title}</strong>
             </div>
             <span
               className={`crane-source-status ${sourceStatusTranslationKey(source.status)}`}
             >
               <span className="crane-source-status-marker" aria-hidden="true" />
-              {getSourceStatusLabel(source.status, source.lastVerified, lang)}
+              {getSourceStatusLabel(
+                source.status,
+                source.lastVerified,
+                strings.t,
+              )}
             </span>
           </div>
         ))}
         {(voiceEnabled || previewVoiceControls) && (
           <button
-            aria-label={t(lang, "crane.listen", {
-              language: getLanguageName(lang),
+            aria-label={strings.t("crane.listen", {
+              language: strings.languageName(lang),
             })}
             className="crane-listen-button"
             disabled={!voiceEnabled}
             type="button"
           >
             <Icon name="speaker" size={20} />
-            {t(lang, "crane.listen", { language: getLanguageName(lang) })}
+            {strings.t("crane.listen", {
+              language: strings.languageName(lang),
+            })}
           </button>
         )}
       </CraneMessage>
@@ -235,6 +243,7 @@ export function ListeningView({
   onCancel: () => void;
   onDone: () => void;
 }) {
+  const strings = useCraneStrings();
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -256,10 +265,10 @@ export function ListeningView({
           <span key={index} />
         ))}
       </div>
-      <h3>{t(lang, "crane.listening.title")}</h3>
+      <h3>{strings.t("crane.listening.title")}</h3>
       <p>
-        {t(lang, "crane.listening.hint", {
-          language: getLanguageName(lang),
+        {strings.t("crane.listening.hint", {
+          language: strings.languageName(lang),
         })}
       </p>
       <div className="crane-listening-actions">
@@ -268,26 +277,26 @@ export function ListeningView({
           onClick={onCancel}
           type="button"
         >
-          {t(lang, "crane.cancel")}
+          {strings.t("crane.cancel")}
         </button>
         <button
           className="crane-action crane-action--record"
           onClick={onDone}
           type="button"
         >
-          {t(lang, "crane.done")}
+          {strings.t("crane.done")}
         </button>
       </div>
       <p className="crane-listening-disclaimer">
-        {t(lang, lang === "en" ? "crane.ai" : "crane.ai.translated")}
+        {strings.disclaimer(lang)}
       </p>
     </div>
   );
 }
 
 type ErrorActions = {
-  title: TranslationKey;
-  body: TranslationKey;
+  title: CraneStringKey;
+  body: CraneStringKey;
   actions: ("retry" | "browse" | "type")[];
 };
 
@@ -346,12 +355,13 @@ export function ErrorMessage({
   retryButtonRef?: RefObject<HTMLButtonElement | null>;
   typeInsteadButtonRef?: RefObject<HTMLButtonElement | null>;
 }) {
+  const strings = useCraneStrings();
   const copy = errorCopy[code];
 
   return (
     <article className="crane-error-message" role="alert" tabIndex={-1}>
-      <h3>{t(lang, copy.title)}</h3>
-      <p>{t(lang, copy.body)}</p>
+      <h3>{strings.t(copy.title)}</h3>
+      <p>{strings.t(copy.body)}</p>
       {copy.actions.length > 0 && (
         <div className="crane-error-actions">
           {copy.actions.map((action) => {
@@ -364,7 +374,7 @@ export function ErrorMessage({
                   ref={retryButtonRef}
                   type="button"
                 >
-                  {t(lang, "crane.error.retry")}
+                  {strings.t("crane.error.retry")}
                 </button>
               );
             }
@@ -376,7 +386,7 @@ export function ErrorMessage({
                   key={action}
                   onClick={onBrowse}
                 >
-                  {t(lang, "crane.error.browse")}
+                  {strings.t("crane.error.browse")}
                 </Link>
               );
             }
@@ -388,7 +398,7 @@ export function ErrorMessage({
                 ref={typeInsteadButtonRef}
                 type="button"
               >
-                {t(lang, "crane.mic.denied.action")}
+                {strings.t("crane.mic.denied.action")}
               </button>
             );
           })}
@@ -421,9 +431,10 @@ export function Composer({
   micDisabled?: boolean;
   preview?: boolean;
 }) {
+  const strings = useCraneStrings();
   const placeholder = disabled
-    ? t(lang, "crane.input.busy")
-    : t(lang, "crane.input.placeholder");
+    ? strings.t("crane.input.busy")
+    : strings.t("crane.input.placeholder");
 
   return (
     <form
@@ -432,7 +443,7 @@ export function Composer({
     >
       <div className="crane-composer-controls">
         <input
-          aria-label={t(lang, "crane.input.placeholder")}
+          aria-label={strings.t("crane.input.placeholder")}
           autoComplete="off"
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
@@ -443,7 +454,7 @@ export function Composer({
         />
         {showMic && (
           <button
-            aria-label={t(lang, "crane.mic")}
+            aria-label={strings.t("crane.mic")}
             className="crane-composer-mic"
             disabled={disabled || micDisabled}
             onClick={onMic}
@@ -453,7 +464,7 @@ export function Composer({
           </button>
         )}
         <button
-          aria-label={t(lang, "crane.send")}
+          aria-label={strings.t("crane.send")}
           className="crane-composer-send"
           disabled={disabled || value.trim().length === 0}
           type="submit"
@@ -462,7 +473,7 @@ export function Composer({
         </button>
       </div>
       <p className="crane-composer-disclaimer">
-        {t(lang, lang === "en" ? "crane.ai" : "crane.ai.translated")}
+        {strings.disclaimer(lang)}
       </p>
     </form>
   );

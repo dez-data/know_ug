@@ -6,7 +6,7 @@ import {
   type Guide,
 } from "@/lib/guides";
 import { localizedHref, type Language } from "@/lib/languages";
-import { t } from "@/lib/i18n";
+import type { TranslationKey } from "@/lib/i18n";
 import { Checkbox } from "@/components/checkbox";
 import { Icon, type IconName } from "@/components/icons";
 
@@ -36,25 +36,12 @@ export function Button({
 
 export function GuideStatusTag({
   guide,
-  lang,
+  label,
 }: {
   guide: Guide;
-  lang: Language;
+  label: string;
 }) {
   const status = getGuideStatus(guide);
-  const { lastVerified } = getDerivedSources(guide);
-  let label: string;
-
-  if (status === "verified") {
-    if (!lastVerified) {
-      throw new Error(`Verified guide "${guide.slug}" has no verification date.`);
-    }
-    label = t(lang, "status.verified", { date: formatDate(lastVerified) });
-  } else if (status === "partial") {
-    label = t(lang, "status.partial");
-  } else {
-    label = t(lang, "status.unverified");
-  }
 
   return (
     <span className={`guide-status guide-status--${status}`}>
@@ -64,15 +51,43 @@ export function GuideStatusTag({
   );
 }
 
+export function getGuideStatusLabel(
+  guide: Guide,
+  translate: (
+    key: TranslationKey,
+    vars?: Record<string, string | number>,
+  ) => string,
+): string {
+  const status = getGuideStatus(guide);
+  if (status === "verified") {
+    const { lastVerified } = getDerivedSources(guide);
+    if (!lastVerified) {
+      throw new Error(`Verified guide "${guide.slug}" has no verification date.`);
+    }
+    return translate("status.verified", { date: formatDate(lastVerified) });
+  }
+  return translate(
+    status === "partial" ? "status.partial" : "status.unverified",
+  );
+}
+
 export function GuideRow({
   guide,
   lang,
   showStatus = false,
+  readTime,
+  statusLabel,
 }: {
   guide: Guide;
   lang: Language;
   showStatus?: boolean;
+  readTime: string;
+  statusLabel?: string;
 }) {
+  if (showStatus && !statusLabel) {
+    throw new Error("Guide rows with status need a localized status label.");
+  }
+
   return (
     <Link
       className="guide-row"
@@ -85,23 +100,23 @@ export function GuideRow({
       <span className="guide-row-copy">
         <span className="guide-title">{guide.title}</span>
         <span className="guide-summary">{guide.summary}</span>
-        {showStatus && (
+        {showStatus && statusLabel && (
           <span className="guide-row-status-mobile">
-            <GuideStatusTag guide={guide} lang={lang} />
+            <GuideStatusTag guide={guide} label={statusLabel} />
           </span>
         )}
       </span>
       <span
         className={`guide-row-action${showStatus ? " guide-row-action--with-status" : ""}`}
       >
-        {showStatus && (
+        {showStatus && statusLabel && (
           <span className="guide-row-status-desktop">
-            <GuideStatusTag guide={guide} lang={lang} />
+            <GuideStatusTag guide={guide} label={statusLabel} />
           </span>
         )}
         <span className="guide-row-action-main">
           <span className="guide-read-time">
-            {t(lang, "guide.readTime", { n: guide.readMinutes })}
+            {readTime}
           </span>
           <ArrowBox />
         </span>

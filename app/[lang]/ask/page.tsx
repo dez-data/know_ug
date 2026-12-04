@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { t } from "@/lib/i18n";
+import { createTranslationScope, t } from "@/lib/i18n";
 import { getAllGuides } from "@/lib/guides";
 import { getLocalizedMetadata } from "@/lib/metadata";
 import type { Language } from "@/lib/languages";
 import { CranePage } from "@/components/crane-panel";
+import { CraneStringsProvider } from "@/components/crane/strings";
+import { getCraneStrings } from "@/lib/crane/strings";
+import { TranslationNotice } from "@/components/translation-notice";
 
 type AskPageProps = {
   params: Promise<{ lang: Language }>;
@@ -21,5 +24,14 @@ export async function generateMetadata({
 
 export default async function AskPage({ params }: AskPageProps) {
   const { lang } = await params;
-  return <CranePage lang={lang} guides={getAllGuides()} />;
+  const scope = createTranslationScope(lang);
+  const strings = getCraneStrings(lang, scope);
+  return (
+    <>
+      <TranslationNotice language={lang} report={scope.report} />
+      <CraneStringsProvider value={strings}>
+        <CranePage lang={lang} guides={getAllGuides()} />
+      </CraneStringsProvider>
+    </>
+  );
 }

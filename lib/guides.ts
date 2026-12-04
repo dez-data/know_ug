@@ -3,18 +3,14 @@ import applyPassport from "@/content/guides/apply-passport.json";
 import registerBusinessName from "@/content/guides/register-business-name.json";
 import prepareOfficeVisit from "@/content/guides/prepare-office-visit.json";
 import readInYourLanguage from "@/content/guides/read-in-your-language.json";
+import {
+  guideSectionKeys,
+  type GuideSectionKey,
+} from "@/lib/guide-sections";
 
 export { formatDate } from "@/lib/format-date";
-
-export const guideSectionKeys = [
-  "bring",
-  "fees",
-  "where",
-  "time",
-  "rejection",
-] as const;
-
-export type GuideSectionKey = (typeof guideSectionKeys)[number];
+export { guideSectionKeys } from "@/lib/guide-sections";
+export type { GuideSectionKey } from "@/lib/guide-sections";
 export type GuideKind = "process" | "general";
 export type GuideStatus = "verified" | "partial" | "unverified";
 

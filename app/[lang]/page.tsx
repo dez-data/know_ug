@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { getAllGuides } from "@/lib/guides";
 import { CoverRow, GuideRow, Button } from "@/components/home-components";
 import { LanguageTiles } from "@/components/language-tiles";
-import { Ticket } from "@/components/ticket";
+import { Ticket, type TicketCopy } from "@/components/ticket";
 import { getLocalizedMetadata } from "@/lib/metadata";
 import type { Language } from "@/lib/languages";
-import { t } from "@/lib/i18n";
+import { createTranslationScope, t } from "@/lib/i18n";
+import { localizeGuide } from "@/lib/guide-localization";
+import { TranslationNotice } from "@/components/translation-notice";
 
 type HomePageProps = {
   params: Promise<{ lang: Language }>;
@@ -23,18 +25,46 @@ export async function generateMetadata({
 
 export default async function HomePage({ params }: HomePageProps) {
   const { lang } = await params;
-  const guides = getAllGuides();
+  const scope = createTranslationScope(lang);
+  const { t: translate } = scope;
+  const guides = getAllGuides().map((guide) =>
+    localizeGuide(guide, lang, scope.report, {
+      includeVerifiedItems: false,
+    }),
+  );
+  const guideRows = guides.map((guide) => ({
+    guide,
+    readTime: translate("guide.readTime", { n: guide.readMinutes }),
+  }));
+  const ticketCopy: TicketCopy = {
+    legend: translate("ticket.legend"),
+    bar: translate("ticket.bar"),
+    tag: translate("ticket.tag"),
+    title: translate("ticket.title"),
+    footer: translate("ticket.footer"),
+    statusConfirm: translate("status.confirm"),
+    rowLabels: {
+      bring: translate("six.bring"),
+      fees: translate("six.fees"),
+      where: translate("six.where"),
+      time: translate("six.time"),
+      rejection: translate("six.rejection"),
+      source: translate("six.source"),
+    },
+  };
+  const languageGroup = translate("lang.group");
 
   return (
     <>
+      <TranslationNotice language={lang} report={scope.report} />
       <section className="home-hero">
         <div className="home-hero-inner">
           <div className="hero-copy">
-            <h1>{t(lang, "hero.title")}</h1>
-            <p>{t(lang, "hero.intro")}</p>
+            <h1>{translate("hero.title")}</h1>
+            <p>{translate("hero.intro")}</p>
             <div className="hero-buttons">
               <Button lang={lang} href="#guides" icon="down" variant="primary">
-                {t(lang, "hero.cta.guides")}
+                {translate("hero.cta.guides")}
               </Button>
               <Button
                 lang={lang}
@@ -42,20 +72,25 @@ export default async function HomePage({ params }: HomePageProps) {
                 icon="bird"
                 variant="secondary"
               >
-                {t(lang, "hero.cta.ask")}
+                {translate("hero.cta.ask")}
               </Button>
             </div>
           </div>
-          <Ticket lang={lang} />
+          <Ticket copy={ticketCopy} />
         </div>
       </section>
 
       <section className="home-guides" id="guides">
         <div className="home-section-inner">
-          <h2>{t(lang, "guides.heading")}</h2>
+          <h2>{translate("guides.heading")}</h2>
           <div className="guide-list">
-            {guides.map((guide) => (
-              <GuideRow guide={guide} key={guide.slug} lang={lang} />
+            {guideRows.map(({ guide, readTime }) => (
+              <GuideRow
+                guide={guide}
+                key={guide.slug}
+                lang={lang}
+                readTime={readTime}
+              />
             ))}
           </div>
         </div>
@@ -64,33 +99,33 @@ export default async function HomePage({ params }: HomePageProps) {
       <section className="home-covers" id="covers">
         <div className="home-section-inner covers-layout">
           <div className="covers-intro">
-            <h2>{t(lang, "covers.heading")}</h2>
-            <p>{t(lang, "covers.copy")}</p>
+            <h2>{translate("covers.heading")}</h2>
+            <p>{translate("covers.copy")}</p>
           </div>
           <div className="covers-list">
             <CoverRow
-              term={t(lang, "six.bring")}
-              description={t(lang, "six.bring.desc")}
+              term={translate("six.bring")}
+              description={translate("six.bring.desc")}
             />
             <CoverRow
-              term={t(lang, "six.fees")}
-              description={t(lang, "six.fees.desc")}
+              term={translate("six.fees")}
+              description={translate("six.fees.desc")}
             />
             <CoverRow
-              term={t(lang, "six.where")}
-              description={t(lang, "six.where.desc")}
+              term={translate("six.where")}
+              description={translate("six.where.desc")}
             />
             <CoverRow
-              term={t(lang, "six.time")}
-              description={t(lang, "six.time.desc")}
+              term={translate("six.time")}
+              description={translate("six.time.desc")}
             />
             <CoverRow
-              term={t(lang, "six.rejection")}
-              description={t(lang, "six.rejection.desc")}
+              term={translate("six.rejection")}
+              description={translate("six.rejection.desc")}
             />
             <CoverRow
-              term={t(lang, "six.source")}
-              description={t(lang, "six.source.desc")}
+              term={translate("six.source")}
+              description={translate("six.source.desc")}
             />
           </div>
         </div>
@@ -99,11 +134,11 @@ export default async function HomePage({ params }: HomePageProps) {
       <section className="home-language">
         <div className="home-section-inner language-layout">
           <div className="language-copy">
-            <h2>{t(lang, "language.heading")}</h2>
-            <p>{t(lang, "language.copy")}</p>
-            <p className="language-warning">{t(lang, "ai.translated")}</p>
+            <h2>{translate("language.heading")}</h2>
+            <p>{translate("language.copy")}</p>
+            <p className="language-warning">{translate("ai.translated")}</p>
           </div>
-          <LanguageTiles />
+          <LanguageTiles languageLabel={languageGroup} />
         </div>
       </section>
     </>

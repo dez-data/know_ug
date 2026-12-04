@@ -8,7 +8,6 @@ import {
   localizedHref,
   type Language,
 } from "@/lib/languages";
-import { t } from "@/lib/i18n";
 import {
   queueLanguageAnnouncement,
   useLanguage,
@@ -41,7 +40,7 @@ export function LanguageTile({
   );
 }
 
-export function LanguageTiles() {
+export function LanguageTiles({ languageLabel }: { languageLabel: string }) {
   const pathname = usePathname() ?? "/";
   const { language } = useLanguage();
 
@@ -49,7 +48,7 @@ export function LanguageTiles() {
     <div
       className="language-tiles"
       role="group"
-      aria-label={t(language, "lang.group")}
+      aria-label={languageLabel}
     >
       {languages.map((item) => (
         <LanguageTile

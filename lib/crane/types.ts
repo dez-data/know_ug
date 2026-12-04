@@ -1,4 +1,6 @@
-export type CraneLanguage = "en" | "lug" | "nyn" | "ach";
+import type { Language } from "@/lib/languages";
+
+export type CraneLanguage = Language;
 
 export type CraneRequest = {
   message: string;

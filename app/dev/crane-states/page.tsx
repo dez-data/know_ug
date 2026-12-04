@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CraneStatesGallery from "@/components/crane/states-gallery";
+import { CraneStringsProvider } from "@/components/crane/strings";
+import { createTranslationScope } from "@/lib/i18n";
+import { getCraneStrings } from "@/lib/crane/strings";
 import {
   getAllGuides,
   getDerivedSources,
@@ -55,15 +58,19 @@ export default function CraneStatesPage() {
     status: getGuideStatus(sampleVerifiedGuide),
     lastVerified: derivedSources.lastVerified,
   };
+  const scope = createTranslationScope("en");
+  const strings = getCraneStrings("en", scope);
 
   return (
     <main className="crane-states-page">
       <h1>Ask Crane.</h1>
-      <CraneStatesGallery
-        guide={guide}
-        verifiedGuide={sampleVerifiedGuide}
-        verifiedSource={verifiedSource}
-      />
+      <CraneStringsProvider value={strings}>
+        <CraneStatesGallery
+          guide={guide}
+          verifiedGuide={sampleVerifiedGuide}
+          verifiedSource={verifiedSource}
+        />
+      </CraneStringsProvider>
     </main>
   );
 }

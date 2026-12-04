@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { archivoFont, atkinsonFont } from "@/lib/fonts";
 import { t } from "@/lib/i18n";
 import {
-  htmlLanguageCodes,
+  getHtmlLanguageCode,
   isLanguage,
   localizedHref,
   type Language,
@@ -23,7 +23,7 @@ export default async function GlobalNotFound() {
 
   return (
     <html
-      lang={htmlLanguageCodes[language]}
+      lang={getHtmlLanguageCode(language)}
       className={`${archivoFont.variable} ${atkinsonFont.variable}`}
     >
       <body>

@@ -12,30 +12,9 @@ import {
   UserMessage,
   WelcomeMessage,
 } from "@/components/crane/messages";
-import { t } from "@/lib/i18n";
+import { useCraneStrings } from "@/components/crane/strings";
 import type { CraneErrorCode, CraneResponse } from "@/lib/crane/types";
 import type { Guide } from "@/lib/guides";
-
-const previewQuestions = [
-  t("en", "crane.chip1"),
-  t("en", "crane.chip2"),
-  t("en", "crane.chip3"),
-  t("en", "crane.chip4"),
-];
-
-const previewResponses = {
-  notcovered: {
-    kind: "notcovered",
-    text: t("en", "crane.answer.notcovered"),
-    sources: [],
-  },
-  offtopic: {
-    kind: "offtopic",
-    text: t("en", "crane.answer.offtopic"),
-    sources: [],
-    suggestedQuestions: previewQuestions,
-  },
-} satisfies Record<"notcovered" | "offtopic", CraneResponse>;
 
 const errorCodes: CraneErrorCode[] = [
   "unavailable",
@@ -47,14 +26,18 @@ const errorCodes: CraneErrorCode[] = [
   "tts_failed",
 ];
 
-function getErrorInput(code: CraneErrorCode): string {
+function getErrorInput(
+  code: CraneErrorCode,
+  translate: ReturnType<typeof useCraneStrings>["t"],
+  firstQuestion: string,
+): string {
   if (code === "offline" || code === "ratelimit" || code === "unavailable") {
     return `/${code}`;
   }
   if (code === "toolong") {
-    return t("en", "crane.long.body");
+    return translate("crane.long.body");
   }
-  return previewQuestions[0];
+  return firstQuestion;
 }
 
 function PreviewComposer({
@@ -94,7 +77,7 @@ function PreviewCard({
   return (
     <section className="crane-state-card">
       <h2>{title}</h2>
-      <CranePanelShell composer={composer} lang="en" preview>
+      <CranePanelShell composer={composer} preview>
         {children}
       </CranePanelShell>
     </section>
@@ -110,6 +93,26 @@ export default function CraneStatesGallery({
   verifiedGuide: Guide;
   verifiedSource: CraneResponse["sources"][number];
 }) {
+  const strings = useCraneStrings();
+  const previewQuestions = [
+    strings.t("crane.chip1"),
+    strings.t("crane.chip2"),
+    strings.t("crane.chip3"),
+    strings.t("crane.chip4"),
+  ];
+  const previewResponses = {
+    notcovered: {
+      kind: "notcovered",
+      text: strings.t("crane.answer.notcovered"),
+      sources: [],
+    },
+    offtopic: {
+      kind: "offtopic",
+      text: strings.t("crane.answer.offtopic"),
+      sources: [],
+      suggestedQuestions: previewQuestions,
+    },
+  } satisfies Record<"notcovered" | "offtopic", CraneResponse>;
   const [listening, setListening] = useState(true);
   const verifiedResponse: CraneResponse = {
     kind: "answer",
@@ -119,7 +122,7 @@ export default function CraneStatesGallery({
   };
   const unverifiedResponse: CraneResponse = {
     kind: "unverified",
-    text: t("en", "crane.answer.unverified", { topic: "document list" }),
+    text: strings.t("crane.answer.unverified", { topic: "document list" }),
     topic: "document list",
     sources: [
       {
@@ -130,9 +133,9 @@ export default function CraneStatesGallery({
       },
     ],
     suggestedQuestions: [
-      t("en", "crane.answer.q1"),
-      t("en", "crane.answer.q2"),
-      t("en", "crane.answer.q3"),
+      strings.t("crane.answer.q1"),
+      strings.t("crane.answer.q2"),
+      strings.t("crane.answer.q3"),
     ],
   };
 
@@ -142,20 +145,25 @@ export default function CraneStatesGallery({
         composer={<PreviewComposer showMic />}
         title="Welcome"
       >
-        <WelcomeMessage lang="en" />
+        <WelcomeMessage />
         <SuggestionChips
-          label={t("en", "crane.try")}
-          lang="en"
+          label={strings.t("crane.try")}
           onSelect={() => {}}
           questions={previewQuestions}
         />
       </PreviewCard>
       <PreviewCard
-        composer={<PreviewComposer value={t("en", "crane.input.busy")} disabled showMic />}
+        composer={
+          <PreviewComposer
+            value={strings.t("crane.input.busy")}
+            disabled
+            showMic
+          />
+        }
         title="Thinking"
       >
         <UserMessage text={previewQuestions[0]} />
-        <ThinkingMessage lang="en" />
+        <ThinkingMessage />
       </PreviewCard>
       <PreviewCard
         composer={<PreviewComposer />}
@@ -183,21 +191,21 @@ export default function CraneStatesGallery({
             onDone={() => setListening(false)}
           />
         ) : (
-          <WelcomeMessage lang="en" />
+          <WelcomeMessage />
         )}
       </PreviewCard>
       {errorCodes.map((code) => (
         <PreviewCard
           composer={
             <PreviewComposer
-              value={getErrorInput(code)}
+              value={getErrorInput(code, strings.t, previewQuestions[0])}
               showMic
             />
           }
           key={code}
           title={`Error: ${code}`}
         >
-          <UserMessage text={getErrorInput(code)} />
+          <UserMessage text={getErrorInput(code, strings.t, previewQuestions[0])} />
           <ErrorMessage
             code={code}
             lang="en"

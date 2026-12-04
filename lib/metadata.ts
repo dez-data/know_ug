@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  languageReady,
+  isTranslationReady,
   languages,
   localizedHref,
   type Language,
@@ -17,11 +17,14 @@ export function getLocalizedMetadata(
   path: string,
   options: LocalizedMetadataOptions,
 ): Metadata {
-  const alternates: Record<string, string> = {
-    "x-default": localizedHref("en", path),
-  };
+  const alternates: Record<string, string> = {};
   for (const alternateLanguage of languages) {
-    alternates[alternateLanguage] = localizedHref(alternateLanguage, path);
+    if (isTranslationReady(alternateLanguage)) {
+      alternates[alternateLanguage] = localizedHref(alternateLanguage, path);
+    }
+  }
+  if (isTranslationReady("en")) {
+    alternates["x-default"] = localizedHref("en", path);
   }
 
   return {
@@ -32,7 +35,7 @@ export function getLocalizedMetadata(
       languages: alternates,
     },
     robots: {
-      index: options.index !== false && languageReady[language],
+      index: options.index !== false && isTranslationReady(language),
       follow: true,
     },
   };

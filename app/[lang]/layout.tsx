@@ -5,13 +5,12 @@ import { DemoBar, Footer, Nav, SkipLink } from "@/components/shared-layout";
 import { archivoFont, atkinsonFont } from "@/lib/fonts";
 import { getLocalizedMetadata } from "@/lib/metadata";
 import {
-  htmlLanguageCodes,
+  getHtmlLanguageCode,
   isLanguage,
-  languageReady,
   languages,
   type Language,
 } from "@/lib/languages";
-import { t } from "@/lib/i18n";
+import { getSiteStrings } from "@/lib/site-copy";
 import "../globals.css";
 import "../crane.css";
 
@@ -48,26 +47,24 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
     notFound();
   }
   const lang: Language = routeLanguage;
+  const copy = getSiteStrings(lang);
 
   return (
     <html
-      lang={htmlLanguageCodes[lang]}
+      lang={getHtmlLanguageCode(lang)}
       className={`${archivoFont.variable} ${atkinsonFont.variable}`}
     >
       <body>
-        <LanguageProvider lang={lang}>
-          <SkipLink lang={lang} />
-          <DemoBar lang={lang} />
-          <Nav lang={lang} />
-          {lang !== "en" && !languageReady[lang] && (
-            <div className="translation-missing">
-              <aside className="guide-notice">
-                <p>{t(lang, "translation.missing")}</p>
-              </aside>
-            </div>
-          )}
+        <LanguageProvider
+          lang={lang}
+          languageChangedTemplate={copy.languageChanged}
+          notFound={copy.notFound}
+        >
+          <SkipLink copy={copy} />
+          <DemoBar copy={copy} />
+          <Nav lang={lang} copy={copy} />
           <main id="main">{children}</main>
-          <Footer lang={lang} />
+          <Footer copy={copy} />
         </LanguageProvider>
       </body>
     </html>

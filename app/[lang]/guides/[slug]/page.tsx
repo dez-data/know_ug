@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  formatDate,
   getAdjacentGuides,
   getAllGuides,
   getDerivedSources,
@@ -10,12 +9,20 @@ import {
   getGuideStatus,
   guideSectionKeys,
   type Guide,
+  type GuideSource,
   type GuideSectionKey,
 } from "@/lib/guides";
-import { Button, GuideStatusTag } from "@/components/home-components";
+import {
+  Button,
+  getGuideStatusLabel,
+  GuideStatusTag,
+} from "@/components/home-components";
 import { getLocalizedMetadata } from "@/lib/metadata";
 import { localizedHref, type Language } from "@/lib/languages";
-import { t, type TranslationKey } from "@/lib/i18n";
+import { createTranslationScope, t, type TranslationKey } from "@/lib/i18n";
+import { localizeGuide } from "@/lib/guide-localization";
+import { TranslationNotice } from "@/components/translation-notice";
+import { formatDate } from "@/lib/format-date";
 
 type GuidePageProps = {
   params: Promise<{ lang: Language; slug: string }>;
@@ -37,9 +44,9 @@ export async function generateMetadata({
   params,
 }: GuidePageProps): Promise<Metadata> {
   const { lang, slug } = await params;
-  const guide = getGuide(slug);
+  const sourceGuide = getGuide(slug);
 
-  if (!guide) {
+  if (!sourceGuide) {
     return getLocalizedMetadata(lang, `/guides/${slug}`, {
       title: t(lang, "notfound.title"),
       description: t(lang, "notfound.body"),
@@ -47,6 +54,10 @@ export async function generateMetadata({
     });
   }
 
+  const scope = createTranslationScope(lang);
+  const guide = localizeGuide(sourceGuide, lang, scope.report, {
+    includeVerifiedItems: false,
+  });
   return getLocalizedMetadata(lang, `/guides/${slug}`, {
     title: guide.title,
     description: guide.summary,
@@ -55,26 +66,16 @@ export async function generateMetadata({
 }
 
 function GuideNotice({
-  status,
-  lang,
+  title,
+  body,
 }: {
-  status: "unverified" | "partial";
-  lang: Language;
+  title: string;
+  body: string;
 }) {
-  const isPartial = status === "partial";
-
   return (
     <aside className="guide-notice" aria-labelledby="guide-notice-title">
-      <h2 id="guide-notice-title">
-        {isPartial
-          ? t(lang, "guide.partial.title")
-          : t(lang, "guide.unverified.title")}
-      </h2>
-      <p>
-        {isPartial
-          ? t(lang, "guide.partial.body")
-          : t(lang, "guide.unverified.body")}
-      </p>
+      <h2 id="guide-notice-title">{title}</h2>
+      <p>{body}</p>
     </aside>
   );
 }
@@ -82,16 +83,16 @@ function GuideNotice({
 function GuideSectionContent({
   guide,
   sectionKey,
-  lang,
+  confirmLabel,
 }: {
   guide: Guide;
   sectionKey: GuideSectionKey;
-  lang: Language;
+  confirmLabel: string;
 }) {
   const section = guide.sections[sectionKey];
 
   if (section.status !== "verified") {
-    return <p className="guide-confirm">{t(lang, "status.confirm")}</p>;
+    return <p className="guide-confirm">{confirmLabel}</p>;
   }
 
   return (
@@ -103,16 +104,24 @@ function GuideSectionContent({
   );
 }
 
-function GuideSources({ guide, lang }: { guide: Guide; lang: Language }) {
-  const { sources, lastVerified } = getDerivedSources(guide);
-
+function GuideSources({
+  sources,
+  lastVerified,
+  heading,
+  emptyLabel,
+  checkedLabel,
+}: {
+  sources: GuideSource[];
+  lastVerified: string | null;
+  heading: string;
+  emptyLabel: string;
+  checkedLabel?: string;
+}) {
   return (
     <>
-      <h3 className="guide-sources-heading">
-        {t(lang, "guide.sources.heading")}
-      </h3>
+      <h3 className="guide-sources-heading">{heading}</h3>
       {sources.length === 0 ? (
-        <p>{t(lang, "guide.sources.none")}</p>
+        <p>{emptyLabel}</p>
       ) : (
         <>
           <ul className="guide-item-list guide-source-list">
@@ -124,11 +133,9 @@ function GuideSources({ guide, lang }: { guide: Guide; lang: Language }) {
               </li>
             ))}
           </ul>
-          {lastVerified && (
+          {lastVerified && checkedLabel && (
             <p className="guide-sources-checked">
-              {t(lang, "guide.sources.checked", {
-                date: formatDate(lastVerified),
-              })}
+              {checkedLabel}
             </p>
           )}
         </>
@@ -139,113 +146,181 @@ function GuideSources({ guide, lang }: { guide: Guide; lang: Language }) {
 
 export default async function GuidePage({ params }: GuidePageProps) {
   const { lang, slug } = await params;
-  const guide = getGuide(slug);
+  const sourceGuide = getGuide(slug);
 
-  if (!guide) {
+  if (!sourceGuide) {
     notFound();
   }
 
+  const scope = createTranslationScope(lang);
+  const { t: translate } = scope;
+  const guide = localizeGuide(sourceGuide, lang, scope.report);
   const status = getGuideStatus(guide);
   const adjacent = getAdjacentGuides(guide.slug);
-  // TODO: general guides may need a different structure
+  const previous = adjacent.previous
+    ? localizeGuide(adjacent.previous, lang, scope.report, {
+        includeVerifiedItems: false,
+        fields: ["title"],
+      })
+    : null;
+  const next = adjacent.next
+    ? localizeGuide(adjacent.next, lang, scope.report, {
+        includeVerifiedItems: false,
+        fields: ["title"],
+      })
+    : null;
+  const statusLabel = getGuideStatusLabel(guide, translate);
+  const { sources, lastVerified } = getDerivedSources(guide);
+  const isPartial = status === "partial";
+  const notice = status !== "verified"
+    ? {
+        title: translate(
+          isPartial ? "guide.partial.title" : "guide.unverified.title",
+        ),
+        body: translate(
+          isPartial ? "guide.partial.body" : "guide.unverified.body",
+        ),
+      }
+    : null;
+  const sectionHeadings = Object.fromEntries(
+    guideSectionKeys.map((key) => [key, translate(sectionLabels[key])]),
+  ) as Record<GuideSectionKey, string>;
+  const sectionConfirm = guideSectionKeys.some(
+    (sectionKey) => guide.sections[sectionKey].status !== "verified",
+  )
+    ? translate("status.confirm")
+    : "";
+  const sourceHeading = translate("guide.sources.heading");
+  const sourceEmpty = sources.length === 0
+    ? translate("guide.sources.none")
+    : "";
+  const sourceChecked = lastVerified
+    ? translate("guide.sources.checked", {
+        date: formatDate(lastVerified),
+      })
+    : undefined;
+  const readTime = translate("guide.readTime", { n: guide.readMinutes });
+  const sixSource = translate("six.source");
+  const unverifiedAsk = status !== "verified"
+    ? translate("guide.unverified.ask")
+    : "";
+  const questionPrompts = status !== "verified"
+    ? [
+        translate("crane.answer.q1"),
+        translate("crane.answer.q2"),
+        translate("crane.answer.q3"),
+      ]
+    : [];
+  const prepareLabel = status !== "verified"
+    ? translate("guide.unverified.prep")
+    : "";
+  const craneLabel = status !== "verified"
+    ? translate("guide.unverified.crane")
+    : "";
+  const allGuidesLabel = previous || next ? translate("guide.all") : "";
+  const previousLabel = previous ? translate("guide.prev") : "";
+  const nextLabel = next ? translate("guide.next") : "";
+
   const templateClass =
     guide.kind === "general" ? " guide-page--general" : "";
 
   return (
-    <article className={`guide-page${templateClass}`}>
-      <div className="guide-reading-column">
-        <header className="guide-page-header">
-          <div className="guide-page-source">
-            <span className="guide-agency">{guide.agency}</span>
-            <span className="guide-category">{guide.category}</span>
-          </div>
-          <h1>{guide.title}</h1>
-          <p className="guide-page-summary">{guide.summary}</p>
-          <p className="guide-page-read-time">
-            {t(lang, "guide.readTime", { n: guide.readMinutes })}
-          </p>
-          <GuideStatusTag guide={guide} lang={lang} />
-        </header>
+    <>
+      <TranslationNotice language={lang} report={scope.report} />
+      <article className={`guide-page${templateClass}`}>
+        <div className="guide-reading-column">
+          <header className="guide-page-header">
+            <div className="guide-page-source">
+              <span className="guide-agency">{guide.agency}</span>
+              <span className="guide-category">{guide.category}</span>
+            </div>
+            <h1>{guide.title}</h1>
+            <p className="guide-page-summary">{guide.summary}</p>
+            <p className="guide-page-read-time">{readTime}</p>
+            <GuideStatusTag guide={guide} label={statusLabel} />
+          </header>
 
-        {status !== "verified" && (
-          <GuideNotice
-            status={status === "partial" ? "partial" : "unverified"}
-            lang={lang}
-          />
-        )}
+          {notice && <GuideNotice title={notice.title} body={notice.body} />}
 
-        <div className="guide-detail-list">
-          {guideSectionKeys.map((sectionKey) => (
-            <section className="guide-detail-row" key={sectionKey}>
-              <h2>{t(lang, sectionLabels[sectionKey])}</h2>
+          <div className="guide-detail-list">
+            {guideSectionKeys.map((sectionKey) => (
+              <section className="guide-detail-row" key={sectionKey}>
+                <h2>{sectionHeadings[sectionKey]}</h2>
+                <div>
+                  <GuideSectionContent
+                    guide={guide}
+                    sectionKey={sectionKey}
+                    confirmLabel={sectionConfirm}
+                  />
+                </div>
+              </section>
+            ))}
+            <section className="guide-detail-row guide-detail-sources">
+              <h2>{sixSource}</h2>
               <div>
-                <GuideSectionContent
-                  guide={guide}
-                  sectionKey={sectionKey}
-                  lang={lang}
+                <GuideSources
+                  sources={sources}
+                  lastVerified={lastVerified}
+                  heading={sourceHeading}
+                  emptyLabel={sourceEmpty}
+                  checkedLabel={sourceChecked}
                 />
               </div>
             </section>
-          ))}
-          <section className="guide-detail-row guide-detail-sources">
-            <h2>{t(lang, "six.source")}</h2>
-            <div>
-              <GuideSources guide={guide} lang={lang} />
-            </div>
-          </section>
+          </div>
+
+          {status !== "verified" && (
+            <>
+              <section className="guide-ask-block">
+                <h2>{unverifiedAsk}</h2>
+                <ul>
+                  {questionPrompts.map((question) => (
+                    <li key={question}>{question}</li>
+                  ))}
+                </ul>
+              </section>
+              <div className="guide-page-actions">
+                <Button
+                  lang={lang}
+                  href="/guides/prepare-office-visit"
+                  variant="secondary"
+                >
+                  {prepareLabel}
+                </Button>
+                <Button lang={lang} href="/ask" variant="primary">
+                  {craneLabel}
+                </Button>
+              </div>
+            </>
+          )}
+
+          {(previous || next) && (
+            <nav
+              className="guide-pagination"
+              aria-label={allGuidesLabel}
+            >
+              {previous ? (
+                <Link
+                  aria-label={`${previousLabel}: ${previous.title}`}
+                  href={localizedHref(lang, `/guides/${previous.slug}`)}
+                >
+                  {previous.title}
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <Link
+                  aria-label={`${nextLabel}: ${next.title}`}
+                  href={localizedHref(lang, `/guides/${next.slug}`)}
+                >
+                  {next.title}
+                </Link>
+              )}
+            </nav>
+          )}
         </div>
-
-        {status !== "verified" && (
-          <>
-            <section className="guide-ask-block">
-              <h2>{t(lang, "guide.unverified.ask")}</h2>
-              <ul>
-                <li>{t(lang, "crane.answer.q1")}</li>
-                <li>{t(lang, "crane.answer.q2")}</li>
-                <li>{t(lang, "crane.answer.q3")}</li>
-              </ul>
-            </section>
-            <div className="guide-page-actions">
-              <Button
-                lang={lang}
-                href="/guides/prepare-office-visit"
-                variant="secondary"
-              >
-                {t(lang, "guide.unverified.prep")}
-              </Button>
-              <Button lang={lang} href="/ask" variant="primary">
-                {t(lang, "guide.unverified.crane")}
-              </Button>
-            </div>
-          </>
-        )}
-
-        {(adjacent.previous || adjacent.next) && (
-          <nav
-            className="guide-pagination"
-            aria-label={t(lang, "guide.all")}
-          >
-            {adjacent.previous ? (
-              <Link
-                aria-label={`${t(lang, "guide.prev")}: ${adjacent.previous.title}`}
-                href={localizedHref(lang, `/guides/${adjacent.previous.slug}`)}
-              >
-                {adjacent.previous.title}
-              </Link>
-            ) : (
-              <span />
-            )}
-            {adjacent.next && (
-              <Link
-                aria-label={`${t(lang, "guide.next")}: ${adjacent.next.title}`}
-                href={localizedHref(lang, `/guides/${adjacent.next.slug}`)}
-              >
-                {adjacent.next.title}
-              </Link>
-            )}
-          </nav>
-        )}
-      </div>
-    </article>
+      </article>
+    </>
   );
 }
