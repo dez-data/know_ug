@@ -97,6 +97,7 @@ Use these strings exactly. Put them in `content/ui/en.json` (keys in section 6) 
 | Intro | Crane answers questions about your visit using the guides on this site. Ask in English, Luganda, Runyankole or Acholi. Type your question or say it out loud. |
 | Point 1 / 2 / 3 | Answers only from the guides. / Tells you which guide it used. / Says so when a detail isn't verified. |
 | AI note (red) | Crane is an AI. Confirm details at the office. |
+| Panel title | Crane |
 | Panel sub-line | Answers from the guides |
 | Welcome message | Hello, I'm Crane. Ask me what to bring, what it costs or where to go. I only answer from the guides on this site. |
 | Suggestions label | Try asking |
@@ -251,6 +252,7 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "translation.missing": "This guide isn’t translated yet. Showing the English version.",
   "footer.slogan": "Make one trip, not two.",
   "crane.title": "Ask Crane.",
+  "crane.name": "Crane",
   "crane.intro": "Crane answers questions about your visit using the guides on this site. Ask in English, Luganda, Runyankole or Acholi. Type your question or say it out loud.",
   "crane.point1": "Answers only from the guides.",
   "crane.point2": "Tells you which guide it used.",

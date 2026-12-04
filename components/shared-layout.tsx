@@ -18,7 +18,7 @@ import {
 
 export type LanguageSwitcherProps = {
   lang: Language;
-  variant: "nav" | "menu" | "footer";
+  variant: "nav" | "menu" | "footer" | "crane";
   onSelect?: () => void;
 };
 
@@ -50,6 +50,23 @@ export function FlagStripe({ className = "" }: { className?: string }) {
 export function LanguageSwitcher({ lang, variant, onSelect }: LanguageSwitcherProps) {
   const pathname = usePathname() ?? "/";
   const { language: selectedLanguage } = useLanguage();
+  const selectedLink = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (variant === "crane") {
+      const link = selectedLink.current;
+      const scroller = link?.parentElement;
+      if (link && scroller) {
+        const linkRect = link.getBoundingClientRect();
+        const scrollerRect = scroller.getBoundingClientRect();
+        if (linkRect.left < scrollerRect.left) {
+          scroller.scrollLeft -= scrollerRect.left - linkRect.left + 4;
+        } else if (linkRect.right > scrollerRect.right) {
+          scroller.scrollLeft += linkRect.right - scrollerRect.right + 4;
+        }
+      }
+    }
+  }, [selectedLanguage, variant]);
 
   return (
     <div
@@ -63,6 +80,11 @@ export function LanguageSwitcher({ lang, variant, onSelect }: LanguageSwitcherPr
           className="language-link"
           href={localizedHref(language, pathname)}
           key={language}
+          ref={
+            selectedLanguage === language && variant === "crane"
+              ? selectedLink
+              : undefined
+          }
           onClick={() => {
             if (selectedLanguage !== language) {
               queueLanguageAnnouncement(language);

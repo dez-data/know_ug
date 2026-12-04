@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { LanguageProvider } from "@/components/language-provider";
 import { DemoBar, Footer, Nav, SkipLink } from "@/components/shared-layout";
@@ -13,8 +13,15 @@ import {
 } from "@/lib/languages";
 import { t } from "@/lib/i18n";
 import "../globals.css";
+import "../crane.css";
 
 export const dynamicParams = false;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 type RootLayoutProps = Readonly<{
   children: React.ReactNode;

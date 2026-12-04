@@ -18,12 +18,20 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/_next/") ||
     pathname === "/api" ||
     pathname.startsWith("/api/") ||
+    pathname === "/dev" ||
+    pathname.startsWith("/dev/") ||
     staticFilePath.test(pathname)
   ) {
     return NextResponse.next();
   }
 
   if (englishPrefix.test(pathname)) {
+    if (request.headers.get("x-route-language") === "en") {
+      return NextResponse.next({
+        request: { headers: addRouteLanguage(request, "en") },
+      });
+    }
+
     const destination = request.nextUrl.clone();
     destination.pathname = pathname.replace(englishPrefix, "/") || "/";
     return NextResponse.redirect(destination, 308);

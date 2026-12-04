@@ -4,6 +4,8 @@ import registerBusinessName from "@/content/guides/register-business-name.json";
 import prepareOfficeVisit from "@/content/guides/prepare-office-visit.json";
 import readInYourLanguage from "@/content/guides/read-in-your-language.json";
 
+export { formatDate } from "@/lib/format-date";
+
 export const guideSectionKeys = [
   "bring",
   "fees",
@@ -127,10 +129,4 @@ export function getDerivedSources(guide: Guide): {
     sources,
     lastVerified: dates.at(-1) ?? null,
   };
-}
-
-export function formatDate(date: string, locale = "en-GB"): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
-    new Date(`${date}T00:00:00.000Z`),
-  );
 }
