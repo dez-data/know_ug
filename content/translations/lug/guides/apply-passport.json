@@ -1,0 +1,33 @@
+{
+  "title": {
+    "text": "Saba passport",
+    "sourceHash": "ed2d811745d1e64de702b5ebb0926e537715073ad225d385e4f83c2a6ec193e6",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "summary": {
+    "text": "Laba ky’olina okuleeta, ssente z’olina okusasula ne w’olina okugenda okusaba passport.",
+    "sourceHash": "d4738758b0b2b97e4298e6152005efd79260c3f1fd5e608ea94f2b2b4d54dced",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "agency": {
+    "text": "Immigration",
+    "sourceHash": "d4a50fd4d73140e499642441bd90e7758785d1f9315eaab7c50841d864d5cc5d",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "category": {
+    "text": "Ebiwandiiko by’okutambula",
+    "sourceHash": "45806c7ed6ba953eedbc1e58734f8a2314ee19d0bf1d7e8a9a128c118eac7ae3",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  }
+}

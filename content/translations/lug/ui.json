@@ -1,0 +1,847 @@
+{
+  "demo.notice": {
+    "text": "Eky’okugezesa kino si kirambika butongole. Kakasa mu ofiisi.",
+    "sourceHash": "f933dd03f0297e474aaf5238722821cbc621f530a3d2acc761624601b00d2311",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "skip": {
+    "text": "Buuka okugenda ku birimu",
+    "sourceHash": "ac576a66d4563e600314a2ce6e731725e9826fd88baf2399e05f60bfb177dbc0",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "nav.guides": {
+    "text": "Ebitabo ebikulungamya",
+    "sourceHash": "572cd72feb9a84e0c639af3ccae73f3a4406f69fe193eac69ab0678eee32baff",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "nav.covers": {
+    "text": "Kiki ekiri mu buli kitabo ekikulungamya?",
+    "sourceHash": "b5edc37662b5169af289034c35d38cebe926411b1179bda0c17ef7480369c634",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "nav.ask": {
+    "text": "Buuza Crane",
+    "sourceHash": "5f54a1b627963067c6856b6a5a8b59e6ad838c9808e6672969fbd3164607f0d1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "nav.menu.open": {
+    "text": "Ggulawo olukalala",
+    "sourceHash": "b40b3713b43dc702682dc967ea5c2dbe20ae414c30baf100d162a8250a928065",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "nav.menu.close": {
+    "text": "Ggalawo olukalala",
+    "sourceHash": "6ccd5c7856042d36476ffd35a41b54518be95621cc741ac3ed55b8108ea41586",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "lang.group": {
+    "text": "Olulimi",
+    "sourceHash": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "lang.changed": {
+    "text": "Olulimi lukyusiddwa ku {language}.",
+    "sourceHash": "446ef8c1a564493c276db922a197ff3cbaeb6bee6f2699ae47f44bbc2fcd4375",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "hero.title": {
+    "text": "Kolawo olugendo lumu, si bbiri.",
+    "sourceHash": "5974906b934a8343162d77de80e7b1b176f7f4d983e173a36cc34fbda15496d1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "hero.intro": {
+    "text": "Laba ky’olina okuleeta, ssente z’olina okusasula ne w’olina okugenda nga tonnava waka. Soma mu Luganda, Runyankole oba Acholi.",
+    "sourceHash": "ce3c59c5c1f47ba7d3bc02335cdb99e82fabf03a995313684544de286ef70534",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "hero.cta.guides": {
+    "text": "Londa ekitabo ekikulungamya",
+    "sourceHash": "9fddc29a2b0dde358e48e139be8fc7004439d6d11518c01617575ad7f7443a7a",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "hero.cta.ask": {
+    "text": "Buuza Crane",
+    "sourceHash": "5f54a1b627963067c6856b6a5a8b59e6ad838c9808e6672969fbd3164607f0d1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "ticket.bar": {
+    "text": "Olukalala lw’eby’okuteekateeka",
+    "sourceHash": "806c1b687a1c0c71287f98162af3d51f478f416a70c36c2f3c093fbc85e56abb",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "ticket.tag": {
+    "text": "Eky’okugezesa",
+    "sourceHash": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "ticket.title": {
+    "text": "National ID",
+    "sourceHash": "ede5be2ed27d4c8a1769e3e6696b5aef4a01c768bdad5d61bc6cb20f513b9aa0",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "ticket.legend": {
+    "text": "Olukalala lw’eby’okuteekateeka: National ID",
+    "sourceHash": "7d6b91ff7006f3ee1a76e48ff8cd1603cd310d2c951b80b62098538075446e0d",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "ticket.footer": {
+    "text": "Saako akabonero ku buli kintu ky’omaliriza okukung’aanya.",
+    "sourceHash": "b1819866814a42ce0be2c0a2b47bf6d2c96f434589b269471a5046babb07a706",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.bring": {
+    "text": "Ky’olina okuleeta",
+    "sourceHash": "3090fd37d1a6bfaf13c66f0982162dabde7179ce8741d81bc9fd2c217c994b38",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.fees": {
+    "text": "Omuwendo",
+    "sourceHash": "6d80486cc33a915c7f4e37a813aaef90930f1ed89057b2716fd71cd80ee8c046",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "six.where": {
+    "text": "W’olina okugenda",
+    "sourceHash": "29b4cebb3351903a61a83e2075694925185df75188939c5ec084cfe05ab7b719",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.time": {
+    "text": "Obudde bw’ogenda okutwala",
+    "sourceHash": "c75114d6f6035609b72456303c40d1b8c5fe8a12ade9b914d86106687caefc0f",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "six.rejection": {
+    "text": "Lwaki abantu baddizibwa",
+    "sourceHash": "04ccc2f391995ec29381782e779d128e762af56d338615fdcb711ab78c8785cd",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.source": {
+    "text": "Ensibuko n’ekiseera lwe kyasembayo okukakasibwa",
+    "sourceHash": "ab24bd127cafe7a61c5382a5a31ff408ec19533b94563959040a60e8a18a090b",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.bring.desc": {
+    "text": "Ebiwandiiko by’olina okuleeta bikuyamba okukola olugendo lumu lwokka.",
+    "sourceHash": "67a1ad101da47631eccb1847745f1facd73b9c9b682b220ce9fff1684f5b3d44",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.fees.desc": {
+    "text": "Omuwendo gw’olina okusasula ng’otomaze kuva waka.",
+    "sourceHash": "5041438f1b9bc75e2be032cc0ce266d33c42955d63d1253d0f1bcd060a6d7101",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "six.where.desc": {
+    "text": "Ofiisi entuufu gy’olina okusabiramu.",
+    "sourceHash": "b2047eca4a93cebdf5250fe11f8a4df08ae9c5c14e287295638addebfcb386fe",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.time.desc": {
+    "text": "Obudde bw’olina okuteekateeka.",
+    "sourceHash": "9b1734bf0d9bb6b18c571dd63bc693057fcb2e26b809a41a0b5909673937b9bd",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.rejection.desc": {
+    "text": "Ensonga ezitera okuleetera abantu okuddizibwa.",
+    "sourceHash": "9be83d665567f72519759941e1af8e317152d36ae899dea975fc781e007afe8b",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "six.source.desc": {
+    "text": "Ensibuko ya buli kintu n’ekiseera lwe kyasembayo okukakasibwa.",
+    "sourceHash": "fba648a952c9741ee598668c9efdb943d927eb55e9d2ea4550b81ccd3ef5613c",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "status.confirm": {
+    "text": "Kakasa mu ofiisi",
+    "sourceHash": "9e775402f6368f7e8c302139f224cc34a8bccc63f5ee8307a231950c1be8e5fe",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "status.unverified": {
+    "text": "Tekinnakakasibwa",
+    "sourceHash": "5b2f7a61e558e7244fe9a2c32fe6ef297aeda0777dc1166f1bb18c8e8cdf1c3d",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "status.verified": {
+    "text": "Kyakakasibwa {date}",
+    "sourceHash": "87672f62ea3f7a516bbd5e284b9ae98af856662e5ffe330ab649b13520c5d646",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "guides.heading": {
+    "text": "Oyinza okwetaaga okukola ki?",
+    "sourceHash": "60c08ecacb31ba86133e62f320baec1c8b7d9113c85367b66cc65a06a7a3d107",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.readTime": {
+    "text": "Okusoma kutwala eddakiika {n}",
+    "sourceHash": "7ee6ef3675cab48e1553e573d727cc8fcf9d4fa28b52d7d9cea81af363dd666f",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "covers.heading": {
+    "text": "Buli kitabo ekikulungamya kirimu ebintu bino omukaaga.",
+    "sourceHash": "def6f85f35d79b7a6c6150dc6ba05abf2b4dc330d547803c037c49c62bf37f92",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "covers.copy": {
+    "text": "Buli kitabo kigoberera ensengeka y’emu, osobole okumanya wa w’olina okutunula.",
+    "sourceHash": "66f3badcb7adf20162d6e8f31cbfbda23bf8fbf37db9eda52a5bb117d1b7da7e",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "language.heading": {
+    "text": "Soma bino mu lulimi lwo.",
+    "sourceHash": "e316e64adb8ccb3368c8b73afe619080038866fcf5da1388ab65db90d6acbfc8",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "language.copy": {
+    "text": "AI evvuunula buli kitabo ekikulungamya mu Luganda, Runyankole ne Acholi. Amannya g’ebitongole nga NIRA ne URSB, amannya g’efomu n’ennamba bisigala mu Lungereza.",
+    "sourceHash": "591dabd9df0545963025f2c1669092ccca933d7b968562ecf569af7101949c19",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "ai.translated": {
+    "text": "Ebyo bivvuunuddwa AI. Kakasa ebikwata ku mulimu mu ofiisi.",
+    "sourceHash": "f67d341aaf4cd02ef3722a1ff48d2b05f281c5e2820d415adf8593917588b533",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "translation.failed": {
+    "text": "Okuvvuunula tekusoboka kati. Tulaga ebyo mu Lungereza.",
+    "sourceHash": "ed5d7b5afba6712721155fdcd98b8c769b14bc05177cca3809d744f477433530",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "translation.missing": {
+    "text": "Ekitabo kino tekinnavvuunulwa. Tulaga ebyo mu Lungereza.",
+    "sourceHash": "9a3297faae77a09f50574063d9c8d4ef1a05c0af118eb503c14ce5d6bb8c0c9f",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "footer.slogan": {
+    "text": "Kolawo olugendo lumu, si bbiri.",
+    "sourceHash": "5974906b934a8343162d77de80e7b1b176f7f4d983e173a36cc34fbda15496d1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.title": {
+    "text": "Buuza Crane.",
+    "sourceHash": "bbaab343e0e909f2de7520b5fd752d736c21b44f7744f1405758a8a80f364906",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.name": {
+    "text": "Crane",
+    "sourceHash": "cf5445e943f762bd1f76d3add5b2dd4c63bc6cc5fc0152275b614c9563832bc8",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.intro": {
+    "text": "Crane addamu ebibuuzo ebikwata ku lugendo lwo ng’akozesa ebitabo ebikulungamya ebiri ku mukutu guno. Buuza mu Lungereza, Luganda, Runyankole oba Acholi. Wandiika ekibuuzo kyo oba kyogere mu ddoboozi.",
+    "sourceHash": "7d09059dc1f7e486fdc719ac292a16feeecd20cac2c644826036ac44cad89fd7",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.point1": {
+    "text": "Addamu ebibuuzo ng’asinziira ku bitabo ebikulungamya byokka.",
+    "sourceHash": "ce024b79c5d2d72b8a1483427e8d9e2b8266d0e622c3857f154bda8a5c59ec3c",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.point2": {
+    "text": "Akubuulira ekitabo ky’akozesezza.",
+    "sourceHash": "fb62da98765770924a45c5ce4f029b3d13fee31df317d7642f59048c6063c271",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.point3": {
+    "text": "Agamba singa ekintu tekinnakakasibwa.",
+    "sourceHash": "482639ae0b524562ba71db4ab8b5a355be84eb900ef9acfa3b270b3701146935",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.ai": {
+    "text": "Crane ye AI. Kakasa ebikwata ku mulimu mu ofiisi.",
+    "sourceHash": "92dff0cc9950704c39a52b1e1f9e4f395b39a8e6af0c86ac47b341bdd615c99b",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.ai.translated": {
+    "text": "Crane ye AI era ekozesa AI okuvvuunula. Kakasa ebikwata ku mulimu mu ofiisi.",
+    "sourceHash": "305eaa372b374536c28aab1047fd650aa2fd39218cb8e08c867b2b15e0263614",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.subtitle": {
+    "text": "Ebiddibwamu okusinziira ku bitabo ebikulungamya",
+    "sourceHash": "6b0886d829b8cb038a6b289522afc568b26c857ada305a517b5591f83781e646",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.welcome": {
+    "text": "Mirembe, nze Crane. Buuza ky’olina okuleeta, ssente z’olina okusasula oba w’olina okugenda. Nziramu nga nkozesa ebitabo ebikulungamya ebiri ku mukutu guno byokka.",
+    "sourceHash": "a5e9d8d0c70548b813ebacdc0b81159a153d70775c6aa24c4126bf463623dbf1",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.try": {
+    "text": "Gezaako okubuuza",
+    "sourceHash": "695b5a73b62752bf3528d1b307cb2e2fff41e1fc598775cc057e41fbdac3654e",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.chip1": {
+    "text": "Nga nsaba National ID, nnina kuleeta ki?",
+    "sourceHash": "baec8c92275c0d35e59ec52d4404898a785ca96d6d753d5af04bf30d965860d6",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.chip2": {
+    "text": "Nnina kugenda wa okuwandiisa erinnya ly’eby’obusuubuzi?",
+    "sourceHash": "1229425c5de859ee04c610aff68b08c6954309c81921508ebf844c1cd9426610",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.chip3": {
+    "text": "Passport etwala bbanga ki?",
+    "sourceHash": "be73c11ad22921e3409745d0b0d8805c6440d0b34412b3f2b6af9990679c42be",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.chip4": {
+    "text": "Lwaki okusaba kuyimirizibwa?",
+    "sourceHash": "8fd7e1dc671d9a2286716d9c89ee4f3c8166f9f55905c3aeb71cfc808ee1a54a",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.input.placeholder": {
+    "text": "Wandika ekibuuzo kyo",
+    "sourceHash": "c71155add94e4a0cf194101b7dbc242102ca654674c9a095752b82af7cf879de",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.input.busy": {
+    "text": "Crane eriyo n’addamu…",
+    "sourceHash": "190d10f961e04b06b87620f291a61f010bfed20f6ea9c503b81ff4610c074d24",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.mic": {
+    "text": "Kwata ekibuuzo kyo n’ogamba",
+    "sourceHash": "3701e28787a3c22556f9a588b34c63ae07a8b024c6a1141eff8f258aec8e15ee",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.send": {
+    "text": "Sindika ekibuuzo",
+    "sourceHash": "ec075128ebd3170530c4c1fc41252b1f1be3dcee28152a7fac036dadd69a05f1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.thinking": {
+    "text": "Okukebera ebiwandiiko…",
+    "sourceHash": "dd83744567d2333c32e1db2ba0097000658be2f92a086ed40bf947037e5b2834",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.source": {
+    "text": "Eva mu kiwandiiko",
+    "sourceHash": "3d125014ba3b9766551b12cf1f6c4904814293afa9cd3a442104437fe990b9e6",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.listen": {
+    "text": "Wuliriza mu {language}",
+    "sourceHash": "94d7a6479714c4aaa217ffce5ba3975aea9eb56608bb826bcdd31333fb373972",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.listening.title": {
+    "text": "Okuwuliriza…",
+    "sourceHash": "bbb4106e814467bd2f2db8fa8076072c471009f3a3d73d19b2e64c44c1ff3ad8",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.listening.hint": {
+    "text": "Yogera mu {language}. Nyiga “Nzaddamu okwogera” bw’omala.",
+    "sourceHash": "942bd367ed5ecc581edd61cf4592f49b8e944c9476726fee72cc0bc90e08ce5c",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.cancel": {
+    "text": "Saako",
+    "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.done": {
+    "text": "Nkomye okwogera",
+    "sourceHash": "ef1bea910feacb25705e089135ab154714a8ae2e4cc2b2fdb95942bd510be88a",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.answer.unverified": {
+    "text": "Sikyasobola kukubuulira ku {topic} kati, kubanga tekikakasiddwa ku kiwandiiko kino. Kakasa ku ofiisi nga tonnagenda. Ebibuuzo bino binaakuyamba bw’otuuka eyo:",
+    "sourceHash": "0fe2c1d3420f075ab3b15aa00a2242b406fa629ccb89522eec09db704d3e339f",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.answer.q1": {
+    "text": "Ofiisi eno y’entuufu okusabiramu?",
+    "sourceHash": "94653b4124f599d4fefad16f3ab82e24fe1c5524f46b5157a7a8230a61dd718d",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.answer.q2": {
+    "text": "Nneetaaga ebiwandiiko ebyasooka, koppi, oba byombi?",
+    "sourceHash": "e77ad11aeebe00bb1b87316b94f6dba9507e3c7980f92230f4ef2b91aba45a33",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.answer.q3": {
+    "text": "Bwe nnaaba nneetaaga okudda, nnaaleeta ki?",
+    "sourceHash": "d649eaca52e34d34502744d08c42c73a11ac940c7fbc3014e1c341138e9eea7c",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.answer.notcovered": {
+    "text": "Ebitabo ebikulungamya tebyannaba kwogera ku kino. Kakasa mu ofiisi, oba soma ebitabo ebiri ku mukutu guno.",
+    "sourceHash": "77f30d19ab924271a3f0e5683199bc432b5ed648281d3c48d55010eaf53c3764",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.answer.offtopic": {
+    "text": "Nsobola kukuyamba ku bikwata ku bitabo ebikulungamya ebiri ku mukutu guno byokka, gamba nga National ID, passport n’okuwandiisa erinnya ly’eby’obusuubuzi. Gezaako okubuuza ekimu ku bino:",
+    "sourceHash": "cddfbb03917951bf029004852446e338f33ea7ad8cca9ac71aa4ea11047f06a4",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.error.title": {
+    "text": "Crane tekola kati.",
+    "sourceHash": "76710f79306aee40c870cf7016bd72def508d8158b3b4f8e1f8687507b5d4710",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.error.body": {
+    "text": "Ekibuuzo kyo tekisindikiddwa. Gezaako nate oluvannyuma, oba soma ebitabo ebikulungamya. Kakasa ebikwata ku mulimu mu ofiisi.",
+    "sourceHash": "759757a38f35648ca430f02b12f87c18a719382f334881025c052b964c074b28",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.error.retry": {
+    "text": "Gezaako nate",
+    "sourceHash": "d8b8392e2c542950ca64867168e4ef87d4ad606882d5898f826b51c6d553988f",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.error.browse": {
+    "text": "Lambula ebiwandiiko",
+    "sourceHash": "29b7dfe71867ce2e3273b9c1695aa8bd60f3d3a93bffecd54c18cd87aec5898d",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.offline.title": {
+    "text": "Toli ku yintaneeti.",
+    "sourceHash": "0c228b572dd1f0f74829cefe5607af1a77cd6c19734ccb8a6b30d831e62bccdc",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.offline.body": {
+    "text": "Ekibuuzo kyo tekisindikiddwa. Yunga ku yintaneeti, olyoke ogezeeko nate.",
+    "sourceHash": "4c5ad5807403450a59838ea9f5dfc15becb47a8d01808fa577e8616cb23de2a4",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.limit.title": {
+    "text": "Ebibuuzo bingi nnyo kati.",
+    "sourceHash": "543806c3ca3b4a2218c43517e0b00c298a94b6a040d601c494e86562ecb1a266",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.limit.body": {
+    "text": "Linda eddakiika emu, olyoke ogezeeko nate.",
+    "sourceHash": "ddb32cd24ca9cb4c809abb33860e878c462bb4f7d37df9c98a4129fe8e0d50e7",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.long.title": {
+    "text": "Ekibuuzo kyo kiwanvu nnyo.",
+    "sourceHash": "6b33d366da4d1af3b5345bca0ad7f923b0fca1428e9191d0c459bfe1296dee23",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.long.body": {
+    "text": "Kikendeeze kubeera ennukuta 500 oba wansi, olyoke okisindike nate.",
+    "sourceHash": "5cce56b5c3905e0ea4ea709b5f66bee1efe4a0cef2548a5a5d962d3161b1bbae",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.mic.denied.title": {
+    "text": "Crane tesobola kukozesa maayirofooni yo.",
+    "sourceHash": "1a7576852236cf13893d529dfc8826c52704ed2995ad9c9bf66f69dad9bb85c4",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.mic.denied.body": {
+    "text": "Kkiriza maayirofooni mu nteekateeka za browser yo, oba wandiika ekibuuzo kyo.",
+    "sourceHash": "b71abf06f7be3777f7c51e577c2b899832c89b1f0a59322e877e910323b56dcf",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.mic.denied.action": {
+    "text": "Wandika mu kifo kyayo",
+    "sourceHash": "ecbf0bc168a5da891bcd38547529dca5101f9ee9191e70552a8b4efcf5b47e2a",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.stt.failed.title": {
+    "text": "Crane tewulidde ky’oyogedde.",
+    "sourceHash": "25bd44838e9ca49736d579d2e2017eb2dae8ec90a0ab9ab3a483860e5c316f53",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.stt.failed.body": {
+    "text": "Gezaako nate mu kifo ekitaliimu maloboozi mangi, oba wandiika ekibuuzo kyo.",
+    "sourceHash": "44ec0a0215af9e4f5f8fa4cc08c4f8d81d1ecdc548ae138eacb9e2560bbb135d",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.tts.failed.title": {
+    "text": "Crane tesobola kukusomera kino kati.",
+    "sourceHash": "d5c8723c66d3c0cbf256a73de190d715fbd663d95433eb98d75c16c8d715149a",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "crane.tts.failed.body": {
+    "text": "Osobola okusoma okuddamu.",
+    "sourceHash": "0c1ab4cfa1eef847cefaeb460c4f390335121113168525f484460ce0c31ebcea",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "notfound.title": {
+    "text": "Tetusobola kufuna omuko ogwo.",
+    "sourceHash": "10e49fc0c80cd6839ff6f17e314a76a7f537bdd3a23f96b6762191db70825cc4",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "notfound.body": {
+    "text": "Enyunga eyinza okuba enkadde oba erina ensobi.",
+    "sourceHash": "60b5b1a16ec608bb2b788dc5489a81ef2ba049e0f3ca772fd2a24824e67d7faf",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "notfound.action": {
+    "text": "Genda ku bitabo ebikulungamya",
+    "sourceHash": "00071d712b1dfe54c3acea115251d7a469e9835911bb60248dd44de34187de82",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.prev": {
+    "text": "Ekitabo ekikulungamya ekyasooka",
+    "sourceHash": "403d1719647dba9a5391838e63ef47bef51db87141b5a9c22317a33a7bc2563a",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.next": {
+    "text": "Ekitabo ekikulungamya ekiddako",
+    "sourceHash": "eded989f216188fa96045c1b2569ad942368be690df8efa35fe6f527f6d1029e",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.all": {
+    "text": "Ebitabo ebikulungamya byonna",
+    "sourceHash": "0b5543efa44ab7b26e9689225054667a02f38404ee5ca2ae39ca337d3c850212",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.before": {
+    "text": "Nga tonnagenda",
+    "sourceHash": "c682ac1a8b55d5bd318b26a42d38e7508185926373e646b39aaf29c5b7e164c6",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "guides.index.title": {
+    "text": "Ebitabo ebikulungamya",
+    "sourceHash": "572cd72feb9a84e0c639af3ccae73f3a4406f69fe193eac69ab0678eee32baff",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guides.index.intro.allUnverified": {
+    "text": "Buli kitabo ekikulungamya kirimu ebintu bino omukaaga. Tewali kikakasiddwa, kale ebikwata ku byo biraga “Kakasa mu ofiisi” okutuusa lwe bikakasibwa.",
+    "sourceHash": "93d88d4a0c81030c56d8be8ec7e2623d2adfc0c45818871cb14186fc982a252e",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guides.index.intro.someVerified": {
+    "text": "Buli kitabo ekikulungamya kirimu ebintu bino omukaaga. Ebikwata ku kitabo biraga “Kakasa mu ofiisi” okutuusa lwe kikakasibwa.",
+    "sourceHash": "995ee3e9d76c0f520bcf8eb31baf8f28224df265fbd44df6d271d55415189206",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.unverified.title": {
+    "text": "Ekitabo kino tekinnakakasibwa.",
+    "sourceHash": "03f971f5305708f759d707c59bbcff0527c24f93621120b28b926f55f49c853d",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.unverified.body": {
+    "text": "Tetukakasizza bino okuva mu nsibuko entongole, noolwekyo tetubiraga. Kakasa mu ofiisi nga tonnagenda.",
+    "sourceHash": "d8466ecb90c28f488b3334ee541ce84cf6e00a7f0f7a6ccdb2bffa7e9a7d8a45",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.unverified.ask": {
+    "text": "Buuza mu ofiisi",
+    "sourceHash": "5c8df8e37e1de0923f78fdc83abaecbe2c5f8a3fc1a81428430de17cb59f6003",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "guide.unverified.prep": {
+    "text": "Teekateeka okugenda ku ofiisi yonna",
+    "sourceHash": "38d90dde4c8d8373e4acd92e9f9810178e22efd35429587a8a794ab875244937",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.unverified.crane": {
+    "text": "Buuza Crane",
+    "sourceHash": "5f54a1b627963067c6856b6a5a8b59e6ad838c9808e6672969fbd3164607f0d1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "guide.partial.title": {
+    "text": "Ebimu ku bikwata ku kitabo tebinnakakasibwa.",
+    "sourceHash": "7fe05784f0a4b7d42d208385b954d0da020bf30b62220d3775c0beedabe2d5ce",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.partial.body": {
+    "text": "Ebikwata ku kitabo ebiraga “Kakasa mu ofiisi” tebinnakakasibwa okuva mu nsibuko entongole. Kakasa mu ofiisi nga tonnagenda.",
+    "sourceHash": "9442a01a9ae53597c3069411eeaa574ee51cc96d5145788ad0acebe1ab5bb0ed",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "status.partial": {
+    "text": "Ebimu byokka bye bikakasiddwa",
+    "sourceHash": "acd4c7472399f2b296a869e0764e38c047938a88d84f51437a70b05548bba53d",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "guide.sources.heading": {
+    "text": "Ensibuko",
+    "sourceHash": "caf85b0888d78f1f83771a07b25c3d30fa1210242f2fae6e5ae5d9a686602800",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "guide.sources.checked": {
+    "text": "Yakeberebwa ku {date}",
+    "sourceHash": "17495e76e4586950e0b41c3750250e5e233daddf88bb547cd249027662f3ac42",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "guide.sources.none": {
+    "text": "Tewali nsibuko yakakasibwa.",
+    "sourceHash": "2834c551ca4524eb6ced07ea299bd2316bb1bcc6da0ce05823c6ba815a93728c",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  }
+}

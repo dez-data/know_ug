@@ -5,6 +5,7 @@ import { getApiLanguageCode, type Language } from "@/lib/languages";
 type TranslateTextOptions = {
   text: string;
   target: Exclude<Language, "en">;
+  maxAttempts?: number;
 };
 
 type SunbirdSuccess = {
@@ -60,6 +61,7 @@ function delay(milliseconds: number): Promise<void> {
 export async function translateText({
   text,
   target,
+  maxAttempts: attemptLimit = maxAttempts,
 }: TranslateTextOptions): Promise<string> {
   const token = process.env.SUNBIRD_API_TOKEN;
   if (!token) {
@@ -69,7 +71,7 @@ export async function translateText({
     );
   }
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+  for (let attempt = 1; attempt <= attemptLimit; attempt += 1) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
     let response: Response;
@@ -94,7 +96,7 @@ export async function translateText({
           "Sunbird translation request timed out.",
           "unavailable",
         );
-        if (attempt < maxAttempts) {
+        if (attempt < attemptLimit) {
           await delay(250 * 2 ** (attempt - 1));
           continue;
         }
@@ -129,7 +131,7 @@ export async function translateText({
       );
     }
     if (response.status === 502) {
-      if (attempt < maxAttempts) {
+      if (attempt < attemptLimit) {
         await delay(250 * 2 ** (attempt - 1));
         continue;
       }
@@ -139,7 +141,7 @@ export async function translateText({
       );
     }
     if (response.status === 503) {
-      if (attempt < maxAttempts) {
+      if (attempt < attemptLimit) {
         await delay(250 * 2 ** (attempt - 1));
         continue;
       }
@@ -173,7 +175,7 @@ export async function translateText({
     }
     const translated = result.output?.translated_text ?? result.output?.text;
     if (typeof translated !== "string" || translated.trim() === "") {
-      if (attempt < maxAttempts) {
+      if (attempt < attemptLimit) {
         await delay(250 * 2 ** (attempt - 1));
         continue;
       }

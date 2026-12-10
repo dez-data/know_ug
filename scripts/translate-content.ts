@@ -4,7 +4,12 @@ import {
 } from "@/lib/translation/protect";
 import type { TranslationEntry } from "@/lib/translation/types";
 import type { Language } from "@/lib/languages";
+import { translateTextWithChat } from "@/lib/sunbird/chat";
 import { SunbirdTranslateError, translateText } from "@/lib/sunbird/translate";
+import {
+  loadTranslationGlossary,
+  type PromptVariant,
+} from "@/lib/sunbird/prompts";
 import {
   getExistingEntry,
   loadTranslationTargets,
@@ -20,8 +25,11 @@ type Options = {
   only?: "ui" | "guides";
   limit?: number;
   force: boolean;
+  overwriteMachine: boolean;
   dryRun: boolean;
   yes: boolean;
+  engine: "translate" | "chat";
+  promptVariant: PromptVariant;
 };
 
 const requestSpacingMs = 300;
@@ -32,7 +40,12 @@ function parseOptions(args: string[]): Options {
 
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
-    if (argument === "--force" || argument === "--dry-run" || argument === "--yes") {
+    if (
+      argument === "--force" ||
+      argument === "--dry-run" ||
+      argument === "--yes" ||
+      argument === "--overwrite-machine"
+    ) {
       flags.add(argument);
       continue;
     }
@@ -55,6 +68,32 @@ function parseOptions(args: string[]): Options {
   if (only !== undefined && only !== "ui" && only !== "guides") {
     throw new Error("--only must be ui or guides.");
   }
+  const engine = values.get("--engine") ?? "translate";
+  if (engine !== "translate" && engine !== "chat") {
+    throw new Error("--engine must be translate or chat.");
+  }
+  const promptVariant = values.get("--prompt-variant") ?? "documented";
+  if (
+    promptVariant !== "documented" &&
+    promptVariant !== "glossary" &&
+    promptVariant !== "examples"
+  ) {
+    throw new Error(
+      "--prompt-variant must be documented, glossary, or examples.",
+    );
+  }
+  if (engine === "translate" && values.has("--prompt-variant")) {
+    throw new Error("--prompt-variant is only used with --engine chat.");
+  }
+  if (
+    engine === "chat" &&
+    promptVariant === "examples" &&
+    language !== "lug"
+  ) {
+    throw new Error(
+      'The "examples" prompt variant currently supports Luganda only.',
+    );
+  }
 
   const rawLimit = values.get("--limit");
   let limit: number | undefined;
@@ -73,8 +112,11 @@ function parseOptions(args: string[]): Options {
     only,
     limit,
     force: flags.has("--force"),
+    overwriteMachine: flags.has("--overwrite-machine"),
     dryRun: flags.has("--dry-run"),
     yes: flags.has("--yes"),
+    engine,
+    promptVariant,
   };
 }
 
@@ -91,6 +133,7 @@ type Plan = {
 function buildPlan(
   targets: TranslationTarget[],
   force: boolean,
+  overwriteMachine: boolean,
 ): Plan {
   const pending: TranslationTarget[] = [];
   const protectedOnly: TranslationTarget[] = [];
@@ -118,11 +161,7 @@ function buildPlan(
       pending.push(target);
       continue;
     }
-    if (
-      entry.sourceHash !== currentHash ||
-      entry.needsReview ||
-      force
-    ) {
+    if (entry.sourceHash !== currentHash || force || overwriteMachine) {
       pending.push(target);
     }
   }
@@ -155,11 +194,23 @@ async function waitForRequestSlot(): Promise<void> {
   release();
 }
 
-async function translateWithRateLimitRetry(text: string, lang: Options["lang"]) {
+async function translateWithRateLimitRetry(
+  text: string,
+  options: Options,
+  glossary?: ReturnType<typeof loadTranslationGlossary>,
+) {
   for (let rateLimitCount = 0; ; rateLimitCount += 1) {
     await waitForRequestSlot();
     try {
-      return await translateText({ text, target: lang });
+      if (options.engine === "chat") {
+        return await translateTextWithChat({
+          text,
+          target: options.lang,
+          promptVariant: options.promptVariant,
+          glossary,
+        });
+      }
+      return await translateText({ text, target: options.lang });
     } catch (error) {
       if (
         error instanceof SunbirdTranslateError &&
@@ -193,13 +244,21 @@ function createEntry(
 async function run(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
   const targets = loadTranslationTargets(options.lang, options.only);
-  const plan = buildPlan(targets, options.force);
+  const plan = buildPlan(
+    targets,
+    options.force,
+    options.overwriteMachine,
+  );
   const pending = options.limit
     ? plan.pending.slice(0, options.limit)
     : plan.pending;
 
-  console.log(`Strings needing translation: ${plan.pending.length}`);
   console.log(`API requests planned: ${pending.length}`);
+  console.log(`Strings needing translation: ${plan.pending.length}`);
+  console.log(`Engine: ${options.engine}`);
+  if (options.engine === "chat") {
+    console.log(`Chat prompt variant: ${options.promptVariant}`);
+  }
   console.log(`Protected-only strings skipped: ${plan.protectedOnlyCount}`);
   console.log(
     `Reviewed entries needing review: ${plan.reviewedSourceChanges.length}`,
@@ -213,6 +272,10 @@ async function run(): Promise<void> {
   if (pending.length > 0 && !process.env.SUNBIRD_API_TOKEN) {
     throw new Error("SUNBIRD_API_TOKEN is not configured in .env.local.");
   }
+  const glossary =
+    options.engine === "chat" && options.promptVariant === "glossary"
+      ? loadTranslationGlossary()
+      : undefined;
 
   for (const { target, entry } of plan.reviewedSourceChanges) {
     saveTranslationEntry(target, entry);
@@ -238,7 +301,8 @@ async function run(): Promise<void> {
       try {
         const translated = await translateWithRateLimitRetry(
           target.english,
-          options.lang,
+          options,
+          glossary,
         );
         const failures = getProtectionFailures(target.english, translated);
         const needsReview = failures.length > 0;

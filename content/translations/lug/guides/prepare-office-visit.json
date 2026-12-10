@@ -1,0 +1,32 @@
+{
+  "title": {
+    "text": "Teekateeka okugenda ku ofiisi yonna",
+    "sourceHash": "38d90dde4c8d8373e4acd92e9f9810178e22efd35429587a8a794ab875244937",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "summary": {
+    "text": "Kakasa ebikwata ku mulimu okusooka, biwandiike, era buuza ebibuuzo ebituufu osobole okukola olugendo lumu.",
+    "sourceHash": "89b6b02b3936e9d2038bf9281ee24de907670136cb05e60e853cdd6e1004637b",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "agency": {
+    "text": "Buli ofiisi",
+    "sourceHash": "e8fbdaaa3bd29caaf49e0510567e1199c46fb821f441d4632990778af7172a18",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "category": {
+    "text": "Emisingi",
+    "sourceHash": "8fdd2ee8475e29bcb7acc41b731a943957e4dc3d07012c23f8b7b028de620267",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  }
+}

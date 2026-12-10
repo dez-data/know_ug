@@ -1,0 +1,33 @@
+{
+  "title": {
+    "text": "Wandiisa erinnya ly’eby’obusuubuzi",
+    "sourceHash": "191530119ccd1bc2d397b73d380a589e0dd28f0f4b2dcf854d9a004540034497",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "summary": {
+    "text": "Laba ky’olina okuleeta, ssente z’olina okusasula ne w’olina okugenda okuwandiisa erinnya ly’eby’obusuubuzi eri URSB.",
+    "sourceHash": "2c2a24afba6ff8cf349427da0659125e7cc3ad411a2d47c10b7470ce1099db3b",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "agency": {
+    "text": "URSB",
+    "sourceHash": "0db653a0a2e47b81a367bac3a716600e57ca0ae1012833cca7d0bd29c602b938",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "category": {
+    "text": "Obusuubuzi",
+    "sourceHash": "76f68a75f01ed76f5a02ada71a3765a38ef2c45ba99106ee5a4bd5678d7bbdd0",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  }
+}

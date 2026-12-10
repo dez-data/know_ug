@@ -10,7 +10,9 @@
     "validate:guides": "tsx scripts/validate-guides.ts",
     "validate:translations": "tsx scripts/validate-translations.ts",
     "test:translation-protection": "tsx --test scripts/translation-protection.test.ts",
+    "test:translation-prompts": "tsx --test scripts/sunbird-prompts.test.ts",
     "translate": "node --conditions=react-server --env-file=.env.local --import tsx scripts/translate-content.ts",
+    "translate:compare": "node --conditions=react-server --env-file=.env.local --import tsx scripts/translate-compare.ts",
     "translate:export": "tsx scripts/translate-export.ts",
     "translate:import": "tsx scripts/translate-import.ts",
     "prebuild": "npm run validate:guides && npm run validate:translations"

@@ -3,11 +3,22 @@ import { basename, join, resolve } from "node:path";
 import englishUi from "@/content/ui/en.json";
 import type { Guide } from "@/lib/guides";
 import { guideSectionKeys } from "@/lib/guide-sections";
-import { languages, type Language } from "@/lib/languages";
+import {
+  isTranslationReady,
+  languages,
+  type Language,
+} from "@/lib/languages";
 import {
   getProtectionFailures,
 } from "@/lib/translation/protect";
+import { sourceHash } from "@/lib/translation/hash";
+import {
+  getUnmatchedGlossaryTerms,
+  loadTranslationGlossary,
+  type TranslationGlossary,
+} from "@/lib/sunbird/prompts";
 import { isTranslationEntry } from "./translation-data";
+import type { TranslationEntry } from "@/lib/translation/types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -26,12 +37,17 @@ function validateEntry(
   english: string,
   file: string,
   key: string,
-): void {
+  language: Language,
+  glossary: TranslationGlossary,
+): asserts value is TranslationEntry {
   if (!isTranslationEntry(value)) {
     fail(file, key, "invalid translation entry.");
   }
   if (!value.text.trim()) {
     fail(file, key, "translation text is empty.");
+  }
+  if (value.sourceHash !== sourceHash(english)) {
+    fail(file, key, "sourceHash does not match the current English source.");
   }
   if (
     JSON.stringify(placeholders(english)) !==
@@ -42,6 +58,18 @@ function validateEntry(
   const protectionFailures = getProtectionFailures(english, value.text);
   if (protectionFailures.length > 0) {
     fail(file, key, protectionFailures.join(" "));
+  }
+  if (language !== "en") {
+    for (const { source, target } of getUnmatchedGlossaryTerms(
+      english,
+      value.text,
+      language,
+      glossary,
+    )) {
+      console.warn(
+        `${file}: ${key}: glossary term "${source}" is not present as "${target}".`,
+      );
+    }
   }
   if (
     value.status === "reviewed" &&
@@ -76,7 +104,10 @@ function loadGuideSources(): Map<string, Guide> {
   return guides;
 }
 
-function validateUiFile(language: Language): number {
+function validateUiFile(
+  language: Language,
+  glossary: TranslationGlossary,
+): number {
   const path = join(
     process.cwd(),
     "content",
@@ -103,11 +134,30 @@ function validateUiFile(language: Language): number {
   }
 
   let count = 0;
+  for (const key of Object.keys(englishUi)) {
+    if (!Object.hasOwn(entries, key)) {
+      fail(path, key, "missing UI translation.");
+    }
+  }
   for (const [key, value] of Object.entries(entries)) {
     if (!Object.hasOwn(englishUi, key)) {
       fail(path, key, "translation key does not exist in English.");
     }
-    validateEntry(value, englishUi[key as keyof typeof englishUi], path, key);
+    validateEntry(
+      value,
+      englishUi[key as keyof typeof englishUi],
+      path,
+      key,
+      language,
+      glossary,
+    );
+    if (
+      language === "lug" &&
+      isTranslationReady(language) &&
+      (value.status !== "reviewed" || value.needsReview)
+    ) {
+      fail(path, key, "Luganda release copy must be reviewed and not need review.");
+    }
     count += 1;
   }
   return count;
@@ -116,6 +166,8 @@ function validateUiFile(language: Language): number {
 function validateGuideFile(
   path: string,
   guide: Guide | undefined,
+  language: Language,
+  glossary: TranslationGlossary,
 ): number {
   if (!guide) {
     fail(path, basename(path), "translation exists for an unknown guide.");
@@ -128,10 +180,18 @@ function validateGuideFile(
 
   for (const field of ["title", "summary", "agency", "category"] as const) {
     const value = entries[field];
-    if (value !== undefined) {
-      validateEntry(value, guide[field], path, field);
-      count += 1;
+    if (value === undefined) {
+      fail(path, field, "missing guide translation.");
     }
+    validateEntry(value, guide[field], path, field, language, glossary);
+    if (
+      language === "lug" &&
+      isTranslationReady(language) &&
+      (value.status !== "reviewed" || value.needsReview)
+    ) {
+      fail(path, field, "Luganda release copy must be reviewed and not need review.");
+    }
+    count += 1;
   }
 
   const sections = entries.sections;
@@ -158,7 +218,14 @@ function validateGuideFile(
         if (english === undefined) {
           fail(path, `sections.${sectionKey}.${rawIndex}`, "no verified English item exists.");
         }
-        validateEntry(value, english, path, `sections.${sectionKey}.${rawIndex}`);
+        validateEntry(
+          value,
+          english,
+          path,
+          `sections.${sectionKey}.${rawIndex}`,
+          language,
+          glossary,
+        );
         count += 1;
       }
     }
@@ -177,12 +244,13 @@ function validateGuideFile(
 function run(): void {
   const root = join(process.cwd(), "content", "translations");
   let count = 0;
+  const glossary = loadTranslationGlossary();
   const guideSources = loadGuideSources();
   for (const language of languages) {
     if (language === "en") {
       continue;
     }
-    count += validateUiFile(language);
+    count += validateUiFile(language, glossary);
     const directory = join(root, language, "guides");
     let guideFiles: string[] = [];
     try {
@@ -202,7 +270,12 @@ function run(): void {
     }
     for (const filename of guideFiles) {
       const guide = guideSources.get(basename(filename, ".json"));
-      count += validateGuideFile(join(directory, filename), guide);
+      count += validateGuideFile(
+        join(directory, filename),
+        guide,
+        language,
+        glossary,
+      );
     }
   }
   console.log(`Validated ${count} translation entr${count === 1 ? "y" : "ies"}.`);

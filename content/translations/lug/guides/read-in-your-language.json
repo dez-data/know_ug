@@ -1,0 +1,32 @@
+{
+  "title": {
+    "text": "Soma ebitabo ebikulungamya mu lulimi lwo",
+    "sourceHash": "2b9145e87514c6107b852fe33d089defffd98e4e23d8e9c4d98859125ac326cd",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "summary": {
+    "text": "Okuvvuunula kwa AI kukola kutya ku bitabo ebikulungamya mu Luganda, Runyankole ne Acholi, era biki by’olina okukakasa?",
+    "sourceHash": "90d7ac6813d4bd4a4d425a83aa2dc635fbff55623e9a10749623a99b3e944cf4",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "agency": {
+    "text": "Okuvvuunula",
+    "sourceHash": "6fbd766b1a71cc4d296d92f84976a1fd5f5a750ae0f0cc929db2c6458d3dc9ea",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "category": {
+    "text": "Olulimi",
+    "sourceHash": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  }
+}

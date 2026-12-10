@@ -1,0 +1,32 @@
+{
+  "title": {
+    "text": "Saba National ID",
+    "sourceHash": "0c320ff5f60fba709ca2999716bf4996b1f75ab65a08bdc552a32270e25e26a1",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "summary": {
+    "text": "Laba ky’olina okuleeta, ssente z’olina okusasula ne w’olina okugenda okusaba National ID eri NIRA.",
+    "sourceHash": "982618ef0c149b7652a2ef27110e6fbd65250af51f3800c55feb25b464d5926e",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  },
+  "agency": {
+    "text": "NIRA",
+    "sourceHash": "c4ff3cfec157d9d6806e814c9d8cd168c8db163f93dd125570fe4a4739f4d507",
+    "status": "reviewed",
+    "needsReview": false,
+    "translatedOn": "2026-12-07",
+    "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "category": {
+    "text": "Obwennyini",
+    "sourceHash": "999f23fcd7bec7075e54bb5dea0d9c548bfe7261f95b911ed8e23d2f4188724f",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-07"
+  }
+}
