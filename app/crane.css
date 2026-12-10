@@ -329,6 +329,10 @@
   color: var(--color-red);
 }
 
+.crane-source-date {
+  font-weight: 400;
+}
+
 .crane-source-status-marker {
   position: relative;
   display: inline-block;
@@ -682,7 +686,7 @@
   .crane-panel {
     width: 100%;
     max-width: none;
-    height: var(--visual-viewport-height, 100dvh);
+    height: var(--crane-panel-height, calc(100dvh - 350px));
     min-height: 0;
     border-right: 0;
     border-left: 0;

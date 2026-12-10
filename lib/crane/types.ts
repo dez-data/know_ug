@@ -1,16 +1,36 @@
 import type { Language } from "@/lib/languages";
+import type { GuideSectionKey } from "@/lib/guide-sections";
 
 export type CraneLanguage = Language;
+
+export type CraneIntent = {
+  slug: string;
+  section: GuideSectionKey;
+};
 
 export type CraneRequest = {
   message: string;
   lang: CraneLanguage;
+  intent?: CraneIntent;
+  context?: { slug: string };
+};
+
+export type CraneChip = {
+  labelKey: string;
+  intent: CraneIntent;
 };
 
 export type CraneResponse = {
-  kind: "answer" | "unverified" | "notcovered" | "offtopic";
+  kind:
+    | "answer"
+    | "unverified"
+    | "notcovered"
+    | "offtopic"
+    | "clarify"
+    | "whichGuide";
   text: string;
   topic?: string;
+  items?: string[];
   sources: {
     slug: string;
     title: string;
@@ -18,6 +38,7 @@ export type CraneResponse = {
     lastVerified: string | null;
   }[];
   suggestedQuestions?: string[];
+  chips?: CraneChip[];
 };
 
 export type CraneErrorCode =
@@ -25,6 +46,7 @@ export type CraneErrorCode =
   | "offline"
   | "ratelimit"
   | "toolong"
+  | "invalid"
   | "mic_denied"
   | "stt_failed"
   | "tts_failed";

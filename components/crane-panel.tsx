@@ -18,6 +18,7 @@ import { craneConfig } from "@/lib/crane/config";
 import type { Guide } from "@/lib/guides";
 import type { Language } from "@/lib/languages";
 import { useCraneStrings } from "@/components/crane/strings";
+import type { CraneIntent } from "@/lib/crane/types";
 
 export default function CranePanel({
   lang,
@@ -32,8 +33,39 @@ export default function CranePanel({
   const retryButtonRef = useRef<HTMLButtonElement>(null);
   const typeInsteadButtonRef = useRef<HTMLButtonElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useVisualViewportHeight();
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) {
+      return;
+    }
+    const updatePanelHeight = () => {
+      if (!window.matchMedia("(max-width: 639px)").matches) {
+        panel.style.removeProperty("--crane-panel-height");
+        return;
+      }
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const top = Math.max(0, panel.getBoundingClientRect().top);
+      panel.style.setProperty(
+        "--crane-panel-height",
+        `${Math.max(0, viewportHeight - top)}px`,
+      );
+    };
+
+    updatePanelHeight();
+    window.addEventListener("resize", updatePanelHeight);
+    window.addEventListener("scroll", updatePanelHeight, { passive: true });
+    window.visualViewport?.addEventListener("resize", updatePanelHeight);
+    return () => {
+      window.removeEventListener("resize", updatePanelHeight);
+      window.removeEventListener("scroll", updatePanelHeight);
+      window.visualViewport?.removeEventListener("resize", updatePanelHeight);
+      panel.style.removeProperty("--crane-panel-height");
+    };
+  }, []);
 
   useEffect(() => {
     if (chat.view === "error" && chat.errorCode) {
@@ -62,11 +94,20 @@ export default function CranePanel({
     });
   }, [chat.transcript, chat.view]);
 
-  const suggestions = [
-    strings.t("crane.chip1"),
-    strings.t("crane.chip2"),
-    strings.t("crane.chip3"),
-    strings.t("crane.chip4"),
+  const suggestions: { labelKey: string; intent?: CraneIntent }[] = [
+    {
+      labelKey: strings.t("crane.chip1"),
+      intent: { slug: "apply-national-id", section: "bring" },
+    },
+    {
+      labelKey: strings.t("crane.chip2"),
+      intent: { slug: "register-business-name", section: "where" },
+    },
+    {
+      labelKey: strings.t("crane.chip3"),
+      intent: { slug: "apply-passport", section: "time" },
+    },
+    { labelKey: strings.t("crane.chip4") },
   ];
 
   const composer = chat.view === "listening" ? null : (
@@ -86,14 +127,17 @@ export default function CranePanel({
     <CranePanelShell
       composer={composer}
       messagesRef={messagesRef}
+      panelRef={panelRef}
     >
       {chat.transcript.length === 0 && chat.view === "welcome" && (
         <>
           <WelcomeMessage />
           <SuggestionChips
+            chips={suggestions}
             label={strings.t("crane.try")}
-            onSelect={(question) => void chat.sendQuestion(question)}
-            questions={suggestions}
+            onSelect={(question, intent) =>
+              void chat.sendQuestion(question, intent)
+            }
           />
         </>
       )}
@@ -104,7 +148,9 @@ export default function CranePanel({
           <AnswerMessage
             key={entry.id}
             lang={lang}
-            onSuggestion={(question) => void chat.sendQuestion(question)}
+            onSuggestion={(question, intent) =>
+              void chat.sendQuestion(question, intent)
+            }
             response={entry.response}
           />
         ),

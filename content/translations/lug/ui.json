@@ -843,5 +843,96 @@
     "needsReview": false,
     "translatedOn": "2026-12-07",
     "reviewedBy": "AI-assisted Luganda editorial pass"
+  },
+  "crane.answer.intro.bring": {
+    "text": "From the guide “{guide}”, here is what to bring:",
+    "sourceHash": "176b78728b9af747cb2f9abfe971c2720b4244111df97a4da4e151f3a269ecd6",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.answer.intro.fees": {
+    "text": "From the guide “{guide}”, here is what it costs:",
+    "sourceHash": "61ba32d2dc0c1125a87dda4ad8709c55bfca69c9cb0306b33033f6b60d59c509",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.answer.intro.where": {
+    "text": "From the guide “{guide}”, here is where to go:",
+    "sourceHash": "494c093578700eb86f5879280af9d66aaabc4a377c50e59cf36c5c699cd0101f",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.answer.intro.time": {
+    "text": "From the guide “{guide}”, here is how long it takes:",
+    "sourceHash": "8cb41c2ab65533ce8a27acce11ffb45adefee29fb0c025776e4b4e74f4dd3744",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.answer.intro.rejection": {
+    "text": "From the guide “{guide}”, here is why applications get turned back:",
+    "sourceHash": "a7613331462cf1b35a4811bf5580c0f3254bfaa1ef17afe8ec9e8c71fcfb6f51",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.answer.whichGuide": {
+    "text": "Which guide do you mean?",
+    "sourceHash": "40d78bc62805793713dce3c70dbad51a389a37edb1a03ed5f27c5ca736160fa4",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.answer.clarify": {
+    "text": "What would you like to know about “{guide}”?",
+    "sourceHash": "e29199559d19bbddfdc237b3f368676534a75e6f5b5ed17633c1dc7213f57855",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.privacy": {
+    "text": "Please don’t type personal details such as ID or phone numbers. Ask your question without them.",
+    "sourceHash": "39558191f6931f5ea6cd37807de5fca984900c47a834a3a49ea01813b92c2e9e",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.topic.bring": {
+    "text": "document list",
+    "sourceHash": "5fdf82c831fec6b22d0c28d182a28b4419fa25e6017781fec734eb8e5e6ad914",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.topic.fees": {
+    "text": "fees",
+    "sourceHash": "9ca93831c6f31695b1d781de37e7c35f8c6fbdd43ff8fea408728ceb05db7137",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.topic.where": {
+    "text": "office",
+    "sourceHash": "5cc3f82838ba7260203e4590ce03d00e1663d41f6a5167144f5c95d6be2166a0",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.topic.time": {
+    "text": "timeline",
+    "sourceHash": "94d192b3a326be1f019b71ef13ea5a367ffe939c5e9a88f1b270e53753d9569a",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
+  },
+  "crane.topic.rejection": {
+    "text": "common reasons for being turned back",
+    "sourceHash": "e80c341388630cc4a326054c4a70a9385117300dcbb9360f6c4e898f9f6c6861",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-10"
   }
 }

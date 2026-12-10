@@ -11,12 +11,18 @@ import {
 import { createMockAsker } from "@/lib/crane/mock";
 import type {
   CraneErrorCode,
+  CraneIntent,
   CraneResponse,
   CraneResult,
 } from "@/lib/crane/types";
 import type { Guide } from "@/lib/guides";
 import type { Language } from "@/lib/languages";
 import { useCraneStrings } from "@/components/crane/strings";
+import { craneConfig } from "@/lib/crane/config";
+import {
+  containsLikelyPersonalData,
+  createPrivacyResponse,
+} from "@/lib/crane/privacy";
 
 export type CraneTranscriptEntry =
   | { id: number; role: "user"; text: string }
@@ -33,6 +39,7 @@ export function useCrane(lang: Language, guides: Guide[]) {
   const [resumeView, setResumeView] = useState<"welcome" | "answered">("welcome");
   const inFlight = useRef(false);
   const nextId = useRef(0);
+  const lastGuideSlug = useRef<string | undefined>(undefined);
   const ask = useMemo(
     () =>
       createMockAsker(guides, (_language, key, vars) =>
@@ -42,7 +49,7 @@ export function useCrane(lang: Language, guides: Guide[]) {
   );
 
   const sendQuestion = useCallback(
-    async (rawQuestion: string) => {
+    async (rawQuestion: string, intent?: CraneIntent) => {
       const question = rawQuestion.trim();
       if (!question || inFlight.current) {
         return;
@@ -51,6 +58,19 @@ export function useCrane(lang: Language, guides: Guide[]) {
       inFlight.current = true;
       setInput("");
       setErrorCode(null);
+      if (containsLikelyPersonalData(question)) {
+        setTranscript((current) => [
+          ...current,
+          {
+            id: nextId.current++,
+            role: "assistant",
+            response: createPrivacyResponse(strings.t("crane.privacy")),
+          },
+        ]);
+        setView("answered");
+        inFlight.current = false;
+        return;
+      }
       setTranscript((current) => [
         ...current,
         { id: nextId.current++, role: "user", text: question },
@@ -58,23 +78,72 @@ export function useCrane(lang: Language, guides: Guide[]) {
       setView("thinking");
 
       try {
-        const result: CraneResult = await ask({ message: question, lang });
+        let result: CraneResult;
+        if (craneConfig.useMock) {
+          result = await ask({
+            message: question,
+            lang,
+            ...(intent ? { intent } : {}),
+            ...(lastGuideSlug.current
+              ? { context: { slug: lastGuideSlug.current } }
+              : {}),
+          });
+        } else {
+          const controller = new AbortController();
+          const timeout = window.setTimeout(() => controller.abort(), 20_000);
+          try {
+            const response = await fetch("/api/crane", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: question,
+                lang,
+                ...(intent ? { intent } : {}),
+                ...(lastGuideSlug.current
+                  ? { context: { slug: lastGuideSlug.current } }
+                  : {}),
+              }),
+              signal: controller.signal,
+            });
+            if (response.status === 400) {
+              result = { code: "toolong" };
+            } else if (response.status === 429) {
+              result = { code: "ratelimit" };
+            } else if (!response.ok) {
+              result = { code: "unavailable" };
+            } else {
+              result = (await response.json()) as CraneResult;
+            }
+          } finally {
+            window.clearTimeout(timeout);
+          }
+        }
         if ("code" in result) {
           setInput(question);
           setErrorCode(result.code);
           setView("error");
         } else {
+          const sourceSlug = result.sources[0]?.slug;
+          if (sourceSlug) {
+            lastGuideSlug.current = sourceSlug;
+          }
           setTranscript((current) => [
             ...current,
             { id: nextId.current++, role: "assistant", response: result },
           ]);
           setView("answered");
         }
+      } catch {
+        setInput(question);
+        setErrorCode(
+          !navigator.onLine ? "offline" : "unavailable",
+        );
+        setView("error");
       } finally {
         inFlight.current = false;
       }
     },
-    [ask, lang],
+    [ask, lang, strings],
   );
 
   const submit = useCallback(

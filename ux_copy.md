@@ -97,7 +97,6 @@ Use these strings exactly. Put them in `content/ui/en.json` (keys in section 6) 
 | Intro | Crane answers questions about your visit using the guides on this site. Ask in English, Luganda, Runyankole or Acholi. Type your question or say it out loud. |
 | Point 1 / 2 / 3 | Answers only from the guides. / Tells you which guide it used. / Says so when a detail isn't verified. |
 | AI note (red) | Crane is an AI. Confirm details at the office. |
-| Panel title | Crane |
 | Panel sub-line | Answers from the guides |
 | Welcome message | Hello, I'm Crane. Ask me what to bring, what it costs or where to go. I only answer from the guides on this site. |
 | Suggestions label | Try asking |
@@ -128,6 +127,20 @@ Use these strings exactly. Put them in `content/ui/en.json` (keys in section 6) 
 | Question not covered by any guide | The guides don't cover that yet. Confirm at the office, or read the guides on this site. |
 | Off-topic question | I can only help with the guides on this site, such as the National ID, passport and business name. Try one of these questions: |
 | Verified answer | The answer in plain words, then the source row. Keep it short. Never add facts that are not in the guide. |
+
+### Crane answers: section templates (new)
+The reply for a verified section is the intro below, then the verified items as a list, then the source row. Nothing else.
+| Section | Intro |
+|---|---|
+| What to bring | From the guide "{guide}", here is what to bring: |
+| Fees | From the guide "{guide}", here is what it costs: |
+| Where to go | From the guide "{guide}", here is where to go: |
+| How long it takes | From the guide "{guide}", here is how long it takes: |
+| Why applications get turned back | From the guide "{guide}", here is why applications get turned back: |
+| Guide found, section unclear | What would you like to know about "{guide}"? |
+| Question matches no guide but asks about a section | Which guide do you mean? |
+| Privacy | Please don't type personal details such as ID or phone numbers. Ask your question without them. |
+| Topic names used in the unverified reply ({topic}) | document list / fees / office / timeline / common reasons for being turned back |
 
 ### Errors and edge states (Crane)
 Structure for every message: what happened, why, what to do.
@@ -252,7 +265,6 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "translation.missing": "This guide isn’t translated yet. Showing the English version.",
   "footer.slogan": "Make one trip, not two.",
   "crane.title": "Ask Crane.",
-  "crane.name": "Crane",
   "crane.intro": "Crane answers questions about your visit using the guides on this site. Ask in English, Luganda, Runyankole or Acholi. Type your question or say it out loud.",
   "crane.point1": "Answers only from the guides.",
   "crane.point2": "Tells you which guide it used.",
@@ -315,6 +327,19 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "guide.unverified.ask": "Ask at the office",
   "guide.unverified.prep": "Prepare for any office visit",
   "guide.unverified.crane": "Ask Crane",
+  "crane.answer.intro.bring": "From the guide “{guide}”, here is what to bring:",
+  "crane.answer.intro.fees": "From the guide “{guide}”, here is what it costs:",
+  "crane.answer.intro.where": "From the guide “{guide}”, here is where to go:",
+  "crane.answer.intro.time": "From the guide “{guide}”, here is how long it takes:",
+  "crane.answer.intro.rejection": "From the guide “{guide}”, here is why applications get turned back:",
+  "crane.answer.whichGuide": "Which guide do you mean?",
+  "crane.answer.clarify": "What would you like to know about “{guide}”?",
+  "crane.privacy": "Please don’t type personal details such as ID or phone numbers. Ask your question without them.",
+  "crane.topic.bring": "document list",
+  "crane.topic.fees": "fees",
+  "crane.topic.where": "office",
+  "crane.topic.time": "timeline",
+  "crane.topic.rejection": "common reasons for being turned back",
   "guide.partial.title": "Some details aren’t verified yet.",
   "guide.partial.body": "Details marked “Confirm at the office” haven’t been checked against the official source. Confirm them at the office before you go.",
   "status.partial": "Partly verified",

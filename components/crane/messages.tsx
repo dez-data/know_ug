@@ -16,6 +16,7 @@ import { useCraneStrings } from "@/components/crane/strings";
 import { craneConfig } from "@/lib/crane/config";
 import type {
   CraneErrorCode,
+  CraneIntent,
   CraneResponse,
 } from "@/lib/crane/types";
 
@@ -23,11 +24,13 @@ export function CranePanelShell({
   children,
   composer,
   messagesRef,
+  panelRef,
   preview = false,
 }: {
   children: ReactNode;
   composer?: ReactNode;
   messagesRef?: RefObject<HTMLDivElement | null>;
+  panelRef?: RefObject<HTMLElement | null>;
   preview?: boolean;
 }) {
   const strings = useCraneStrings();
@@ -35,6 +38,7 @@ export function CranePanelShell({
     <section
       className={`crane-panel${preview ? " crane-panel--preview" : ""}`}
       aria-label={strings.t("crane.name")}
+      ref={panelRef}
     >
       <FlagStripe className="crane-panel-stripe" />
       <header className="crane-panel-header">
@@ -94,14 +98,21 @@ export function WelcomeMessage() {
 
 export function SuggestionChips({
   questions,
+  chips,
   onSelect,
   label,
 }: {
-  questions: string[];
-  onSelect: (question: string) => void;
+  questions?: string[];
+  chips?: { labelKey: string; intent?: CraneIntent }[];
+  onSelect: (question: string, intent?: CraneIntent) => void;
   label?: string;
 }) {
   const strings = useCraneStrings();
+  const choices: { label: string; intent?: CraneIntent }[] =
+    chips?.map((chip) => ({
+      label: chip.labelKey,
+      intent: chip.intent,
+    })) ?? questions?.map((question) => ({ label: question })) ?? [];
   return (
     <div
       aria-label={label ?? strings.t("crane.try")}
@@ -110,14 +121,14 @@ export function SuggestionChips({
     >
       {label && <p className="crane-suggestions-label">{label}</p>}
       <div className="crane-suggestion-list">
-        {questions.map((question) => (
+        {choices.map((choice) => (
           <button
             className="crane-suggestion"
-            key={question}
-            onClick={() => onSelect(question)}
+            key={`${choice.label}:${choice.intent?.slug ?? ""}:${choice.intent?.section ?? ""}`}
+            onClick={() => onSelect(choice.label, choice.intent)}
             type="button"
           >
-            <span>{question}</span>
+            <span>{choice.label}</span>
             <Icon name="right" size={20} />
           </button>
         ))}
@@ -173,7 +184,7 @@ export function AnswerMessage({
 }: {
   lang: Language;
   response: CraneResponse;
-  onSuggestion?: (question: string) => void;
+  onSuggestion?: (question: string, intent?: CraneIntent) => void;
   previewVoiceControls?: boolean;
 }) {
   const strings = useCraneStrings();
@@ -193,9 +204,19 @@ export function AnswerMessage({
             ))}
           </ul>
         )}
+        {response.kind === "answer" && (response.items?.length ?? 0) > 0 && (
+          <ul className="crane-answer-questions">
+            {response.items?.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        )}
         {response.kind === "offtopic" && onSuggestion && questions.length > 0 && (
           <SuggestionChips questions={questions} onSelect={onSuggestion} />
         )}
+        {(response.kind === "clarify" || response.kind === "whichGuide") &&
+          onSuggestion &&
+          (response.chips?.length ?? 0) > 0 && (
+            <SuggestionChips chips={response.chips} onSelect={onSuggestion} />
+          )}
         {response.sources.map((source) => (
           <div className="crane-answer-source" key={source.slug}>
             <div className="crane-answer-source-copy">
@@ -210,6 +231,14 @@ export function AnswerMessage({
                 source.status,
                 source.lastVerified,
                 strings.t,
+              )}
+              {source.status === "partial" && source.lastVerified && (
+                <time
+                  className="crane-source-date"
+                  dateTime={source.lastVerified}
+                >
+                  {formatDate(source.lastVerified)}
+                </time>
               )}
             </span>
           </div>
@@ -334,6 +363,11 @@ const errorCopy: Record<CraneErrorCode, ErrorActions> = {
   tts_failed: {
     title: "crane.tts.failed.title",
     body: "crane.tts.failed.body",
+    actions: [],
+  },
+  invalid: {
+    title: "crane.long.title",
+    body: "crane.long.body",
     actions: [],
   },
 };

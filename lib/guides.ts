@@ -3,16 +3,17 @@ import applyPassport from "@/content/guides/apply-passport.json";
 import registerBusinessName from "@/content/guides/register-business-name.json";
 import prepareOfficeVisit from "@/content/guides/prepare-office-visit.json";
 import readInYourLanguage from "@/content/guides/read-in-your-language.json";
-import {
-  guideSectionKeys,
-  type GuideSectionKey,
-} from "@/lib/guide-sections";
+import type { GuideSectionKey } from "@/lib/guide-sections";
 
 export { formatDate } from "@/lib/format-date";
 export { guideSectionKeys } from "@/lib/guide-sections";
+export {
+  getDerivedSources,
+  getGuideStatus,
+} from "@/lib/guide-verification";
 export type { GuideSectionKey } from "@/lib/guide-sections";
+export type { GuideStatus } from "@/lib/guide-verification";
 export type GuideKind = "process" | "general";
-export type GuideStatus = "verified" | "partial" | "unverified";
 
 export type GuideSource = {
   label: string;
@@ -83,18 +84,6 @@ export function getGuide(slug: string): Guide | undefined {
   return getAllGuides().find((guide) => guide.slug === slug);
 }
 
-export function getGuideStatus(guide: Guide): GuideStatus {
-  const verifiedCount = guideSectionKeys.filter(
-    (key) => guide.sections[key].status === "verified",
-  ).length;
-
-  if (verifiedCount === guideSectionKeys.length) {
-    return "verified";
-  }
-
-  return verifiedCount > 0 ? "partial" : "unverified";
-}
-
 export function getAdjacentGuides(slug: string): {
   previous: Guide | null;
   next: Guide | null;
@@ -105,24 +94,5 @@ export function getAdjacentGuides(slug: string): {
   return {
     previous: index > 0 ? guides[index - 1] : null,
     next: index >= 0 && index < guides.length - 1 ? guides[index + 1] : null,
-  };
-}
-
-export function getDerivedSources(guide: Guide): {
-  sources: GuideSource[];
-  lastVerified: string | null;
-} {
-  const verifiedSections = guideSectionKeys
-    .map((key) => guide.sections[key])
-    .filter((section) => section.status === "verified");
-  const sources = verifiedSections.flatMap((section) => section.sources);
-  const dates = verifiedSections
-    .map((section) => section.lastVerified)
-    .filter((date): date is string => date !== null)
-    .sort();
-
-  return {
-    sources,
-    lastVerified: dates.at(-1) ?? null,
   };
 }

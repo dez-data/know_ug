@@ -116,8 +116,10 @@ export default function CraneStatesGallery({
   const [listening, setListening] = useState(true);
   const verifiedResponse: CraneResponse = {
     kind: "answer",
-    text: verifiedGuide.sections.bring.items.join("\n"),
-    topic: "document list",
+    text: strings.t("crane.answer.intro.bring", {
+      guide: verifiedGuide.title,
+    }),
+    items: verifiedGuide.sections.bring.items,
     sources: [verifiedSource],
   };
   const unverifiedResponse: CraneResponse = {

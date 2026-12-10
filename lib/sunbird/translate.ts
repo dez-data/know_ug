@@ -4,7 +4,8 @@ import { getApiLanguageCode, type Language } from "@/lib/languages";
 
 type TranslateTextOptions = {
   text: string;
-  target: Exclude<Language, "en">;
+  target: Language;
+  source?: Language;
   maxAttempts?: number;
 };
 
@@ -61,6 +62,7 @@ function delay(milliseconds: number): Promise<void> {
 export async function translateText({
   text,
   target,
+  source = "en",
   maxAttempts: attemptLimit = maxAttempts,
 }: TranslateTextOptions): Promise<string> {
   const token = process.env.SUNBIRD_API_TOKEN;
@@ -84,7 +86,7 @@ export async function translateText({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          source_language: "eng",
+          source_language: getApiLanguageCode(source),
           target_language: getApiLanguageCode(target),
           text,
         }),

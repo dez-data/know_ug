@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
     "validate:guides": "tsx scripts/validate-guides.ts",
     "validate:translations": "tsx scripts/validate-translations.ts",
     "test:translation-protection": "tsx --test scripts/translation-protection.test.ts",
@@ -30,6 +31,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.4"
   }
 }

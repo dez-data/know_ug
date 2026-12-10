@@ -1,7 +1,19 @@
-import type { Guide, GuideSectionKey } from "@/lib/guides";
+import { composeCraneResponse } from "@/lib/crane/compose";
 import { craneConfig } from "@/lib/crane/config";
-import type { CraneErrorCode, CraneLanguage, CraneRequest, CraneResult } from "@/lib/crane/types";
+import { matchCraneIntent } from "@/lib/crane/intents";
+import {
+  containsLikelyPersonalData,
+  createPrivacyResponse,
+} from "@/lib/crane/privacy";
+import type {
+  CraneErrorCode,
+  CraneLanguage,
+  CraneRequest,
+  CraneResult,
+} from "@/lib/crane/types";
 import type { CraneStringKey } from "@/lib/crane/strings-types";
+import type { Guide } from "@/lib/guides";
+import { guideSectionKeys } from "@/lib/guide-sections";
 
 type CraneTranslator = (
   language: CraneLanguage,
@@ -9,129 +21,10 @@ type CraneTranslator = (
   vars?: Record<string, string | number>,
 ) => string;
 
-type TopicMatch = {
-  section: GuideSectionKey;
-  label: string;
-  terms: string[];
-};
-
-const guideAliases: Record<string, string[]> = {
-  "apply-national-id": ["national id", "nira"],
-  "apply-passport": ["passport"],
-  "register-business-name": ["business", "ursb"],
-  "prepare-office-visit": ["office visit", "prepare for an office", "office"],
-  "read-in-your-language": ["language", "translation", "translate"],
-};
-
-const topicMatches: TopicMatch[] = [
-  {
-    section: "rejection",
-    label: "reasons",
-    terms: ["turned back", "turn back", "sent back", "reject", "rejected", "refused"],
-  },
-  {
-    section: "time",
-    label: "timeline",
-    terms: ["how long", "timeline", "time", "take", "takes", "days", "weeks", "when"],
-  },
-  {
-    section: "fees",
-    label: "fees",
-    terms: ["fee", "fees", "cost", "price", "pay", "payment", "money", "how much"],
-  },
-  {
-    section: "where",
-    label: "office",
-    terms: ["where", "office", "location", "address", "go to"],
-  },
-  {
-    section: "bring",
-    label: "document list",
-    terms: ["bring", "document", "documents", "paper", "papers", "what do i need"],
-  },
-];
-
-const administrativeTerms = [
-  "government",
-  "application",
-  "apply",
-  "register",
-  "office",
-  "document",
-  "fee",
-  "cost",
-  "form",
-  "permit",
-  "license",
-  "licence",
-  "certificate",
-  "passport",
-  "national id",
-  "business",
-  "tax",
-  "appointment",
-  "visa",
-  "birth",
-  "marriage",
-  "guide",
-];
-
-function normalize(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-}
-
-function findGuide(question: string, guides: Guide[]): Guide | undefined {
-  const normalizedQuestion = normalize(question);
-
-  return guides.find((guide) => {
-    const dataTerms = [guide.title, guide.agency].filter(
-      (term) => normalize(term) !== "every office",
-    );
-    const aliases = guideAliases[guide.slug] ?? [];
-
-    return [...dataTerms, ...aliases].some((term) => {
-      const normalizedTerm = normalize(term);
-      return normalizedTerm.length > 0 && normalizedQuestion.includes(normalizedTerm);
-    });
-  });
-}
-
-function findTopic(question: string): TopicMatch | undefined {
-  const normalizedQuestion = normalize(question);
-  return topicMatches.find(({ terms }) =>
-    terms.some((term) => normalizedQuestion.includes(normalize(term))),
-  );
-}
-
-function getStatus(guide: Guide): "verified" | "partial" | "unverified" {
-  const sections = Object.values(guide.sections);
-  const verifiedCount = sections.filter(
-    (section) => section.status === "verified",
-  ).length;
-
-  if (verifiedCount === sections.length) {
-    return "verified";
-  }
-  return verifiedCount > 0 ? "partial" : "unverified";
-}
-
-function getLastVerified(guide: Guide): string | null {
-  const dates = Object.values(guide.sections)
-    .filter((section) => section.status === "verified")
-    .map((section) => section.lastVerified)
-    .filter((date): date is string => date !== null)
-    .sort();
-  return dates.at(-1) ?? null;
-}
-
 function getErrorCode(message: string): CraneErrorCode | undefined {
   if (message.length > craneConfig.maxQuestionLength) {
     return "toolong";
   }
-  if (process.env.NODE_ENV === "production") {
-    return undefined;
-  }
-
   const triggers: Record<string, CraneErrorCode> = {
     "/offline": "offline",
     "/ratelimit": "ratelimit",
@@ -140,27 +33,24 @@ function getErrorCode(message: string): CraneErrorCode | undefined {
   return triggers[message.trim().toLowerCase()];
 }
 
-function getUnverifiedQuestions(
+function getCompositionStrings(
   language: CraneLanguage,
   translate: CraneTranslator,
-): string[] {
-  return [
-    translate(language, "crane.answer.q1"),
-    translate(language, "crane.answer.q2"),
-    translate(language, "crane.answer.q3"),
+): Record<string, string> {
+  const keys = [
+    "crane.answer.unverified",
+    "crane.answer.q1",
+    "crane.answer.q2",
+    "crane.answer.q3",
+    ...guideSectionKeys.map((section) => `crane.topic.${section}`),
+    ...guideSectionKeys.map((section) => `crane.answer.intro.${section}`),
   ];
-}
-
-function getOffTopicQuestions(
-  language: CraneLanguage,
-  translate: CraneTranslator,
-): string[] {
-  return [
-    translate(language, "crane.chip1"),
-    translate(language, "crane.chip2"),
-    translate(language, "crane.chip3"),
-    translate(language, "crane.chip4"),
-  ];
+  return Object.fromEntries(
+    keys.map((key) => [
+      key,
+      translate(language, key as CraneStringKey),
+    ]),
+  );
 }
 
 export function createMockAsker(
@@ -171,70 +61,84 @@ export function createMockAsker(
     await new Promise((resolve) => setTimeout(resolve, 1200));
 
     if (!craneConfig.useMock) {
-      throw new Error("The Crane route handler is not available in this stage.");
+      throw new Error("The Crane mock is not enabled.");
     }
 
     const errorCode = getErrorCode(request.message);
     if (errorCode) {
       return { code: errorCode };
     }
-
-    const guide = findGuide(request.message, guides);
-    if (!guide) {
-      const isAdministrative = administrativeTerms.some((term) =>
-        normalize(request.message).includes(normalize(term)),
-      );
-      const kind = isAdministrative ? "notcovered" : "offtopic";
-      return {
-        kind,
-        text: translate(request.lang, `crane.answer.${kind}`),
-        sources: [],
-        ...(kind === "offtopic"
-          ? {
-              suggestedQuestions: getOffTopicQuestions(
-                request.lang,
-                translate,
-              ),
-            }
-          : {}),
-      };
+    if (containsLikelyPersonalData(request.message)) {
+      return createPrivacyResponse(translate(request.lang, "crane.privacy"));
     }
 
-    const topic = findTopic(request.message);
-    if (!topic) {
-      return {
-        kind: "notcovered",
-        text: translate(request.lang, "crane.answer.notcovered"),
-        sources: [],
-      };
+    const matched = request.intent
+      ? {
+          kind: "matched" as const,
+          slug: request.intent.slug,
+          section: request.intent.section,
+        }
+      : matchCraneIntent(request.message, guides, request.context?.slug);
+
+    if (matched.kind === "matched") {
+      const guide = guides.find(({ slug }) => slug === matched.slug);
+      if (!guide) {
+        return { code: "unavailable" };
+      }
+      return composeCraneResponse({
+        guide,
+        section: matched.section,
+        lang: request.lang,
+        strings: getCompositionStrings(request.lang, translate),
+      });
     }
 
-    const section = guide.sections[topic.section];
-    const status = getStatus(guide);
-    const source = {
-      slug: guide.slug,
-      title: guide.title,
-      status,
-      lastVerified: getLastVerified(guide),
-    };
-
-    if (section.status !== "verified") {
+    if (matched.kind === "clarify") {
+      const guide = guides.find(({ slug }) => slug === matched.slug);
+      if (!guide) {
+        return { code: "unavailable" };
+      }
       return {
-        kind: "unverified",
-        text: translate(request.lang, "crane.answer.unverified", {
-          topic: topic.label,
+        kind: "clarify",
+        text: translate(request.lang, "crane.answer.clarify", {
+          guide: guide.title,
         }),
-        topic: topic.label,
-        sources: [source],
-        suggestedQuestions: getUnverifiedQuestions(request.lang, translate),
+        sources: [],
+        chips: guideSectionKeys.map((section) => ({
+          labelKey: translate(request.lang, `crane.topic.${section}`),
+          intent: { slug: guide.slug, section },
+        })),
+      };
+    }
+
+    if (matched.kind === "whichGuide") {
+      return {
+        kind: "whichGuide",
+        text: translate(request.lang, "crane.answer.whichGuide"),
+        sources: [],
+        chips: guides
+          .filter(({ kind }) => kind === "process")
+          .map((guide) => ({
+            labelKey: guide.title,
+            intent: { slug: guide.slug, section: matched.section },
+          })),
       };
     }
 
     return {
-      kind: "answer",
-      text: section.items.join("\n"),
-      topic: topic.label,
-      sources: [source],
+      kind: matched.kind,
+      text: translate(request.lang, `crane.answer.${matched.kind}`),
+      sources: [],
+      ...(matched.kind === "offtopic"
+        ? {
+            suggestedQuestions: [
+              translate(request.lang, "crane.chip1"),
+              translate(request.lang, "crane.chip2"),
+              translate(request.lang, "crane.chip3"),
+              translate(request.lang, "crane.chip4"),
+            ],
+          }
+        : {}),
     };
   };
 }
