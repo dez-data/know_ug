@@ -30,7 +30,8 @@ function parseEntry(value: unknown, key: string): TranslationEntry | undefined {
     typeof value.sourceHash !== "string" ||
     (value.status !== "machine" && value.status !== "reviewed") ||
     typeof value.needsReview !== "boolean" ||
-    typeof value.translatedOn !== "string"
+    typeof value.translatedOn !== "string" ||
+    (value.reviewedOn !== undefined && typeof value.reviewedOn !== "string")
   ) {
     throw new Error(`Invalid guide translation entry "${key}".`);
   }

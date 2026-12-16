@@ -124,10 +124,6 @@ type Plan = {
   pending: TranslationTarget[];
   protectedOnly: TranslationTarget[];
   protectedOnlyCount: number;
-  reviewedSourceChanges: Array<{
-    target: TranslationTarget;
-    entry: TranslationEntry;
-  }>;
 };
 
 function buildPlan(
@@ -137,18 +133,11 @@ function buildPlan(
 ): Plan {
   const pending: TranslationTarget[] = [];
   const protectedOnly: TranslationTarget[] = [];
-  const reviewedSourceChanges: Plan["reviewedSourceChanges"] = [];
 
   for (const target of targets) {
     const entry = getExistingEntry(target);
     const currentHash = sourceHash(target.english);
-    if (entry?.status === "reviewed") {
-      if (entry.sourceHash !== currentHash) {
-        reviewedSourceChanges.push({
-          target,
-          entry: { ...entry, sourceHash: currentHash, needsReview: true },
-        });
-      }
+    if (entry?.sourceHash === currentHash && entry.status === "reviewed") {
       continue;
     }
     if (containsOnlyProtectedContent(target.english)) {
@@ -172,7 +161,6 @@ function buildPlan(
     protectedOnlyCount: targets.filter((target) =>
       containsOnlyProtectedContent(target.english),
     ).length,
-    reviewedSourceChanges,
   };
 }
 
@@ -230,13 +218,12 @@ async function translateWithRateLimitRetry(
 function createEntry(
   text: string,
   target: TranslationTarget,
-  needsReview: boolean,
 ): TranslationEntry {
   return {
     text,
     sourceHash: sourceHash(target.english),
     status: "machine",
-    needsReview,
+    needsReview: true,
     translatedOn: today(),
   };
 }
@@ -260,9 +247,6 @@ async function run(): Promise<void> {
     console.log(`Chat prompt variant: ${options.promptVariant}`);
   }
   console.log(`Protected-only strings skipped: ${plan.protectedOnlyCount}`);
-  console.log(
-    `Reviewed entries needing review: ${plan.reviewedSourceChanges.length}`,
-  );
 
   if (!options.yes || options.dryRun) {
     console.log("No API requests made. Re-run with --yes to translate.");
@@ -277,10 +261,6 @@ async function run(): Promise<void> {
       ? loadTranslationGlossary()
       : undefined;
 
-  for (const { target, entry } of plan.reviewedSourceChanges) {
-    saveTranslationEntry(target, entry);
-    console.log(`Marked for review: ${target.key}`);
-  }
   for (const target of plan.protectedOnly) {
     removeTranslationEntry(target);
     console.log(`Skipped protected-only string: ${target.key}`);
@@ -309,7 +289,6 @@ async function run(): Promise<void> {
         const entry = createEntry(
           needsReview ? target.english : translated,
           target,
-          needsReview,
         );
         saveTranslationEntry(target, entry);
         completed += 1;

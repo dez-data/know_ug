@@ -42,6 +42,7 @@ export type TranslationTarget =
 
 type GuideTranslationSource = {
   slug: string;
+  listed: boolean;
   title: string;
   summary: string;
   agency: string;
@@ -101,6 +102,9 @@ export function loadTranslationTargets(
       const slug = basename(filename, ".json");
       if (source.slug !== slug) {
         throw new Error(`${sourcePath}: guide slug does not match its filename.`);
+      }
+      if (!source.listed) {
+        continue;
       }
       const file = join(translationsRoot, language, "guides", `${slug}.json`);
 
@@ -279,7 +283,8 @@ export function isTranslationEntry(value: unknown): value is TranslationEntry {
     (value.status === "machine" || value.status === "reviewed") &&
     typeof value.needsReview === "boolean" &&
     typeof value.translatedOn === "string" &&
-    (value.reviewedBy === undefined || typeof value.reviewedBy === "string")
+    (value.reviewedBy === undefined || typeof value.reviewedBy === "string") &&
+    (value.reviewedOn === undefined || typeof value.reviewedOn === "string")
   );
 }
 

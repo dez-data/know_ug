@@ -92,7 +92,8 @@ function parseUiTranslations(
       typeof entry.sourceHash !== "string" ||
       (entry.status !== "machine" && entry.status !== "reviewed") ||
       typeof entry.needsReview !== "boolean" ||
-      typeof entry.translatedOn !== "string"
+      typeof entry.translatedOn !== "string" ||
+      (entry.reviewedOn !== undefined && typeof entry.reviewedOn !== "string")
     ) {
       throw new Error(`${path}: invalid translation entry for "${key}".`);
     }

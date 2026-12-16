@@ -5,6 +5,7 @@ export type TranslationEntry = {
   needsReview: boolean;
   translatedOn: string;
   reviewedBy?: string;
+  reviewedOn?: string;
 };
 
 export type GuideTranslationFile = {

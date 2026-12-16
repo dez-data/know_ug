@@ -88,6 +88,7 @@ function run(): void {
       needsReview: false,
       translatedOn: reviewedOn,
       reviewedBy: options.reviewer,
+      reviewedOn,
     });
   }
   console.log(`Imported ${validRows.length} reviewed row(s) for ${options.lang}.`);

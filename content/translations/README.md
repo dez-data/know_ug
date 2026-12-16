@@ -35,6 +35,41 @@ variant currently uses two documented Luganda examples and is Luganda-only.
 Engine B uses the documented `sunflower-9b` chat model at temperature 0 with
 streaming disabled.
 
+## Keep translations fresh
+
+When English UI text or listed guide metadata changes, or verified guide items
+change, run the sync preview for the affected language:
+
+```sh
+npm run translate:sync -- --lang lug
+npm run translate:sync -- --lang nyn
+npm run translate:sync -- --lang ach
+```
+
+The preview reports the Sunbird request count and makes no requests or file
+changes. Add `--yes` only after checking that count:
+
+```sh
+npm run translate:sync -- --lang lug --yes
+```
+
+Use `--lang all` to preview or sync all three languages. Sync translates only
+missing or stale entries for UI text and listed guide metadata/verified items.
+Each saved entry is marked `machine` and `needsReview: true`; any prior review
+identity and date are cleared. Stale text is never served: pages and knowledge
+base chunks fall back to English until a fresh translation is available.
+
+After sync, export the machine entries, have a native speaker review them, and
+import the reviewed rows. A language is not marked ready until its translations
+have been reviewed. Editing a verified guide means running `translate:sync`,
+then re-review, before a language is marked ready.
+
+Check freshness and counts at any time:
+
+```sh
+npm run translate:status
+```
+
 ## Translate content
 
 Preview the work and planned API request count:

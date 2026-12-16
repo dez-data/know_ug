@@ -12,6 +12,12 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts", "app/**/*.test.ts"],
+    include: [
+      "lib/**/*.test.ts",
+      "app/**/*.test.ts",
+      "scripts/build-kb.test.ts",
+      "scripts/translation-sync.test.ts",
+      "scripts/validate-translations.test.ts",
+    ],
   },
 });
