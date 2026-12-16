@@ -29,6 +29,7 @@ const previewSection = (lastVerified: string): GuideSection => ({
   ],
   lastVerified,
   verifiedBy: "Design preview",
+  reviewDueDate: "2025-04-15",
 });
 
 export default function CraneStatesPage() {

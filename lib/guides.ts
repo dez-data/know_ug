@@ -28,10 +28,13 @@ export type GuideSection = {
   sources: GuideSource[];
   lastVerified: string | null;
   verifiedBy: string | null;
+  reviewDueDate: string | null;
 };
 
 export type Guide = {
   slug: string;
+  listed: boolean;
+  updatedOn: string;
   kind: GuideKind;
   title: string;
   agency: string;
@@ -45,6 +48,7 @@ type DraftSection = {
   items: string[];
   sources: GuideSource[];
   conflicts: string[];
+  notes: string;
 };
 
 type GuideFile = Guide & {
@@ -66,6 +70,8 @@ const guideFiles: GuideFile[] = [
 function publicGuide(file: GuideFile): Guide {
   return {
     slug: file.slug,
+    listed: file.listed,
+    updatedOn: file.updatedOn,
     kind: file.kind,
     title: file.title,
     agency: file.agency,
@@ -77,6 +83,10 @@ function publicGuide(file: GuideFile): Guide {
 }
 
 export function getAllGuides(): Guide[] {
+  return getAllGuidesIncludingUnlisted().filter((guide) => guide.listed);
+}
+
+export function getAllGuidesIncludingUnlisted(): Guide[] {
   return guideFiles.map(publicGuide);
 }
 

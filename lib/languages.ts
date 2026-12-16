@@ -1,3 +1,5 @@
+import { languageReadiness } from "@/lib/language-readiness";
+
 export const languageConfig = {
   en: {
     code: "en",
@@ -11,21 +13,21 @@ export const languageConfig = {
     htmlLang: "lg",
     englishName: "Luganda",
     apiCode: "lug",
-    translationReady: false,
+    translationReady: languageReadiness.lug.translationReady,
   },
   nyn: {
     code: "nyn",
     htmlLang: "nyn",
     englishName: "Runyankole",
     apiCode: "nyn",
-    translationReady: false,
+    translationReady: languageReadiness.nyn.translationReady,
   },
   ach: {
     code: "ach",
     htmlLang: "ach",
     englishName: "Acholi",
     apiCode: "ach",
-    translationReady: false,
+    translationReady: languageReadiness.ach.translationReady,
   },
 } as const;
 

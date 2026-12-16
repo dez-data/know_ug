@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const sectionKeys = ["bring", "fees", "where", "time", "rejection"] as const;
 type SectionKey = (typeof sectionKeys)[number];
@@ -24,6 +25,20 @@ function fail(file: string, field: string, message: string): never {
   throw new Error(`${file}: ${field}: ${message}`);
 }
 
+function validateAllowedKeys(
+  value: Record<string, unknown>,
+  file: string,
+  field: string,
+  allowedKeys: readonly string[],
+): void {
+  const unexpected = Object.keys(value).filter(
+    (key) => !allowedKeys.includes(key),
+  );
+  if (unexpected.length > 0) {
+    fail(file, field, `unexpected field(s): ${unexpected.join(", ")}.`);
+  }
+}
+
 function validateSource(
   source: unknown,
   file: string,
@@ -37,6 +52,12 @@ function validateSource(
   if (!isRecord(source)) {
     fail(file, field, "must be an object.");
   }
+  validateAllowedKeys(source, file, field, [
+    "label",
+    "url",
+    "type",
+    "accessed",
+  ]);
   if (typeof source.label !== "string" || source.label.trim() === "") {
     fail(file, `${field}.label`, "must be a non-empty string.");
   }
@@ -110,6 +131,14 @@ function validateSection(
   if (!isRecord(value)) {
     fail(file, field, "must be an object.");
   }
+  validateAllowedKeys(value, file, field, [
+    "status",
+    "items",
+    "sources",
+    "lastVerified",
+    "verifiedBy",
+    "reviewDueDate",
+  ]);
   if (value.status !== "unverified" && value.status !== "verified") {
     fail(file, `${field}.status`, 'must be "unverified" or "verified".');
   }
@@ -123,11 +152,17 @@ function validateSection(
   if (value.lastVerified !== null && !isIsoDate(value.lastVerified)) {
     fail(file, `${field}.lastVerified`, "must be a valid ISO date or null.");
   }
+  if (value.reviewDueDate !== null && !isIsoDate(value.reviewDueDate)) {
+    fail(file, `${field}.reviewDueDate`, "must be a valid ISO date or null.");
+  }
   if (value.verifiedBy !== null && typeof value.verifiedBy !== "string") {
     fail(file, `${field}.verifiedBy`, "must be a string or null.");
   }
 
   if (value.status === "unverified") {
+    if (value.reviewDueDate !== null) {
+      fail(file, `${field}.reviewDueDate`, "must be null while the section is unverified.");
+    }
     if (value.items.length > 0) {
       fail(
         file,
@@ -155,6 +190,16 @@ function validateSection(
       "verified sections need a valid ISO date.",
     );
   }
+  if (!isIsoDate(value.reviewDueDate)) {
+    fail(
+      file,
+      `${field}.reviewDueDate`,
+      "verified sections need a valid ISO date.",
+    );
+  }
+  if (value.reviewDueDate <= value.lastVerified) {
+    fail(file, `${field}.reviewDueDate`, "must be after lastVerified.");
+  }
   if (value.lastVerified > today) {
     fail(file, `${field}.lastVerified`, "cannot be in the future.");
   }
@@ -176,6 +221,12 @@ function validateDraftSection(
   if (!isRecord(value)) {
     fail(file, field, "must be an object.");
   }
+  validateAllowedKeys(value, file, field, [
+    "items",
+    "sources",
+    "conflicts",
+    "notes",
+  ]);
   if (
     !Array.isArray(value.items) ||
     !value.items.every((item) => typeof item === "string")
@@ -189,14 +240,41 @@ function validateDraftSection(
   ) {
     fail(file, `${field}.conflicts`, "must be an array of strings.");
   }
+  if (typeof value.notes !== "string") {
+    fail(file, `${field}.notes`, "must be a string.");
+  }
 }
 
-function validateGuide(value: unknown, file: string, today: string): string {
+export function validateGuide(
+  value: unknown,
+  file: string,
+  today: string,
+): string {
   if (!isRecord(value)) {
     fail(file, "guide", "must be an object.");
   }
+  validateAllowedKeys(value, file, "guide", [
+    "slug",
+    "listed",
+    "updatedOn",
+    "kind",
+    "title",
+    "agency",
+    "category",
+    "summary",
+    "readMinutes",
+    "sections",
+    "draft",
+    "_todo",
+  ]);
   if (typeof value.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.slug)) {
     fail(file, "slug", "must be kebab-case.");
+  }
+  if (typeof value.listed !== "boolean") {
+    fail(file, "listed", "must be a boolean.");
+  }
+  if (!isIsoDate(value.updatedOn)) {
+    fail(file, "updatedOn", "must be a valid ISO date (YYYY-MM-DD).");
   }
 
   const filename = basename(file, ".json");
@@ -223,6 +301,7 @@ function validateGuide(value: unknown, file: string, today: string): string {
   if (!isRecord(value.draft)) {
     fail(file, "draft", "must be an object.");
   }
+  validateAllowedKeys(value.draft, file, "draft", ["collectedOn", "sections"]);
   if (value.draft.collectedOn !== null && !isIsoDate(value.draft.collectedOn)) {
     fail(file, "draft.collectedOn", "must be a valid ISO date or null.");
   }
@@ -268,10 +347,15 @@ function validateGuideFiles(): number {
   return files.length;
 }
 
-try {
-  const count = validateGuideFiles();
-  console.log(`Validated ${count} guide files.`);
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  try {
+    const count = validateGuideFiles();
+    console.log(`Validated ${count} guide files.`);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }

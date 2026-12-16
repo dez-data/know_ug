@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "guides": [
+    {
+      "slug": "example-widget-licence",
+      "kind": "process",
+      "title": "EXAMPLE: Request a fictional widget licence",
+      "agency": "EXAMPLE: Fictional Widget Office",
+      "category": "EXAMPLE: Training",
+      "summary": "EXAMPLE: A made-up guide used only to demonstrate the import format.",
+      "readMinutes": 1,
+      "draft": {
+        "collectedOn": "2026-12-16",
+        "sections": {
+          "bring": {
+            "items": ["EXAMPLE: Bring a made-up widget card."],
+            "sources": [
+              {
+                "label": "EXAMPLE: Fictional reference",
+                "url": "https://example.com/widget-licence",
+                "type": "secondary",
+                "accessed": "2026-12-16"
+              }
+            ],
+            "conflicts": [],
+            "notes": "EXAMPLE: Fictional training data only."
+          },
+          "fees": {
+            "items": [],
+            "sources": [],
+            "conflicts": [],
+            "notes": "EXAMPLE: No real fee is represented."
+          },
+          "where": {
+            "items": [],
+            "sources": [],
+            "conflicts": [],
+            "notes": "EXAMPLE: No real office is represented."
+          },
+          "time": {
+            "items": [],
+            "sources": [],
+            "conflicts": [],
+            "notes": "EXAMPLE: No real timeline is represented."
+          },
+          "rejection": {
+            "items": [],
+            "sources": [],
+            "conflicts": [],
+            "notes": "EXAMPLE: No real rejection reason is represented."
+          }
+        }
+      }
+    }
+  ]
+}

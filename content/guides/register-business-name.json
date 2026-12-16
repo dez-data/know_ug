@@ -1,5 +1,7 @@
 {
   "slug": "register-business-name",
+  "listed": true,
+  "updatedOn": "2026-12-16",
   "kind": "process",
   "title": "Register a business name",
   "agency": "URSB",
@@ -7,20 +9,20 @@
   "summary": "What to bring, what it costs and where to go to register a business name with URSB.",
   "readMinutes": 4,
   "sections": {
-    "bring": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
-    "fees": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
-    "where": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
-    "time": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null },
-    "rejection": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null }
+    "bring": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null, "reviewDueDate": null },
+    "fees": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null, "reviewDueDate": null },
+    "where": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null, "reviewDueDate": null },
+    "time": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null, "reviewDueDate": null },
+    "rejection": { "status": "unverified", "items": [], "sources": [], "lastVerified": null, "verifiedBy": null, "reviewDueDate": null }
   },
   "draft": {
     "collectedOn": null,
     "sections": {
-      "bring": { "items": [], "sources": [], "conflicts": [] },
-      "fees": { "items": [], "sources": [], "conflicts": [] },
-      "where": { "items": [], "sources": [], "conflicts": [] },
-      "time": { "items": [], "sources": [], "conflicts": [] },
-      "rejection": { "items": [], "sources": [], "conflicts": [] }
+      "bring": { "items": [], "sources": [], "conflicts": [], "notes": "" },
+      "fees": { "items": [], "sources": [], "conflicts": [], "notes": "" },
+      "where": { "items": [], "sources": [], "conflicts": [], "notes": "" },
+      "time": { "items": [], "sources": [], "conflicts": [], "notes": "" },
+      "rejection": { "items": [], "sources": [], "conflicts": [], "notes": "" }
     }
   }
 }

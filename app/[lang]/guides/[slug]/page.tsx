@@ -40,6 +40,8 @@ export function generateStaticParams() {
   return getAllGuides().map(({ slug }) => ({ slug }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: GuidePageProps): Promise<Metadata> {

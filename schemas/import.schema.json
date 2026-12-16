@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "know_uganda guide import",
+  "type": "object",
+  "required": ["schemaVersion", "guides"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "guides": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/importGuide" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source": {
+      "type": "object",
+      "required": ["label", "url", "type", "accessed"],
+      "properties": {
+        "label": { "type": "string", "pattern": "\\S" },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "type": { "enum": ["official", "secondary"] },
+        "accessed": { "$ref": "#/$defs/date" }
+      },
+      "additionalProperties": false
+    },
+    "draftSection": {
+      "type": "object",
+      "required": ["items", "sources", "conflicts", "notes"],
+      "properties": {
+        "items": { "type": "array", "items": { "type": "string" } },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/source" }
+        },
+        "conflicts": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "draft": {
+      "type": "object",
+      "required": ["collectedOn", "sections"],
+      "properties": {
+        "collectedOn": { "$ref": "#/$defs/date" },
+        "sections": {
+          "type": "object",
+          "required": ["bring", "fees", "where", "time", "rejection"],
+          "properties": {
+            "bring": { "$ref": "#/$defs/draftSection" },
+            "fees": { "$ref": "#/$defs/draftSection" },
+            "where": { "$ref": "#/$defs/draftSection" },
+            "time": { "$ref": "#/$defs/draftSection" },
+            "rejection": { "$ref": "#/$defs/draftSection" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "importGuide": {
+      "type": "object",
+      "required": [
+        "slug",
+        "kind",
+        "title",
+        "agency",
+        "category",
+        "summary",
+        "readMinutes",
+        "draft"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "kind": { "enum": ["process", "general"] },
+        "title": { "type": "string", "pattern": "\\S" },
+        "agency": { "type": "string", "pattern": "\\S" },
+        "category": { "type": "string", "pattern": "\\S" },
+        "summary": { "type": "string", "pattern": "\\S" },
+        "readMinutes": { "type": "integer", "minimum": 1 },
+        "draft": { "$ref": "#/$defs/draft" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

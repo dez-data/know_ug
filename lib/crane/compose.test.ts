@@ -26,6 +26,7 @@ const verifiedGuide: Guide = {
       ],
       lastVerified: "2026-12-01",
       verifiedBy: "Test reviewer",
+      reviewDueDate: "2027-03-01",
     },
   },
 };
