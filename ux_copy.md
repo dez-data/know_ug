@@ -128,19 +128,16 @@ Use these strings exactly. Put them in `content/ui/en.json` (keys in section 6) 
 | Off-topic question | I can only help with the guides on this site, such as the National ID, passport and business name. Try one of these questions: |
 | Verified answer | The answer in plain words, then the source row. Keep it short. Never add facts that are not in the guide. |
 
-### Crane answers: section templates (new)
-The reply for a verified section is the intro below, then the verified items as a list, then the source row. Nothing else.
-| Section | Intro |
+### Crane fixed replies (not written by the model)
+These replies are built by the server from fixed strings. The model only writes the short answer text when a question is answered from verified content.
+| Situation | Copy |
 |---|---|
-| What to bring | From the guide "{guide}", here is what to bring: |
-| Fees | From the guide "{guide}", here is what it costs: |
-| Where to go | From the guide "{guide}", here is where to go: |
-| How long it takes | From the guide "{guide}", here is how long it takes: |
-| Why applications get turned back | From the guide "{guide}", here is why applications get turned back: |
-| Guide found, section unclear | What would you like to know about "{guide}"? |
-| Question matches no guide but asks about a section | Which guide do you mean? |
+| Section unverified | I can't tell you the {topic} yet, because it hasn't been verified for this guide. Confirm at the office before you go. These questions will help when you get there: |
+| Question not covered | The guides don't cover that yet. Confirm at the office, or read the guides on this site. |
+| Off-topic | I can only help with the guides on this site, such as the National ID, passport and business name. Try one of these questions: |
 | Privacy | Please don't type personal details such as ID or phone numbers. Ask your question without them. |
-| Topic names used in the unverified reply ({topic}) | document list / fees / office / timeline / common reasons for being turned back |
+| Answer failed the grounding check | The guides don't cover that yet. Confirm at the office, or read the guides on this site. |
+| Topic names used in {topic} | document list / fees / office / timeline / common reasons for being turned back |
 
 ### Errors and edge states (Crane)
 Structure for every message: what happened, why, what to do.
@@ -168,6 +165,8 @@ Structure for every message: what happened, why, what to do.
 | Unverified questions | Is this the right office for my application? / Do I need original documents, copies, or both? / What should I bring if I have to come back? |
 | Partly verified notice title | Some details aren't verified yet. |
 | Partly verified notice body | Details marked "Confirm at the office" haven't been checked against the official source. Confirm them at the office before you go. |
+| Report link label | Report a mistake |
+| Report link help | Found something wrong? Tell us and we will check it against the official source. |
 | Link: general prep | Prepare for any office visit |
 | Link: assistant | Ask Crane |
 
@@ -324,16 +323,11 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "guides.index.intro.someVerified": "Every guide covers the same six things. Details show “Confirm at the office” until a guide is verified.",
   "guide.unverified.title": "This guide isn’t verified yet.",
   "guide.unverified.body": "We haven’t checked these details against the official source, so we aren’t showing them. Confirm at the office before you go.",
+  "guide.report.label": "Report a mistake",
+  "guide.report.help": "Found something wrong? Tell us and we will check it against the official source.",
   "guide.unverified.ask": "Ask at the office",
   "guide.unverified.prep": "Prepare for any office visit",
   "guide.unverified.crane": "Ask Crane",
-  "crane.answer.intro.bring": "From the guide “{guide}”, here is what to bring:",
-  "crane.answer.intro.fees": "From the guide “{guide}”, here is what it costs:",
-  "crane.answer.intro.where": "From the guide “{guide}”, here is where to go:",
-  "crane.answer.intro.time": "From the guide “{guide}”, here is how long it takes:",
-  "crane.answer.intro.rejection": "From the guide “{guide}”, here is why applications get turned back:",
-  "crane.answer.whichGuide": "Which guide do you mean?",
-  "crane.answer.clarify": "What would you like to know about “{guide}”?",
   "crane.privacy": "Please don’t type personal details such as ID or phone numbers. Ask your question without them.",
   "crane.topic.bring": "document list",
   "crane.topic.fees": "fees",

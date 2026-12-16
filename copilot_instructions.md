@@ -1,0 +1,15 @@
+# Instructions for AI assistants working on know_uganda
+
+know_uganda is an open source guides site that tells people in Uganda what to bring, what it costs and where to go before visiting a government office, in English, Luganda, Runyankole and Acholi. Crane is its assistant. Stack: Next.js (App Router, TypeScript) hosted on Vercel, content as JSON files in /content, pages statically generated per language under app/[lang].
+
+Read these files at the start of every task and follow them: DESIGN_DIRECTION.md, DESIGN_HANDOFF.md, UX_COPY.md, REBUILD_SPEC.md, STUDIO_SPEC.md, GOVERNANCE_SPEC.md. Where files disagree: measurements and tokens follow DESIGN_HANDOFF.md, wording follows UX_COPY.md, workflow and permissions follow STUDIO_SPEC.md and GOVERNANCE_SPEC.md.
+
+Rules that always apply:
+1. Never invent copy, colors, sizes, requirements, fees, documents, timelines, offices, links or phone numbers. Use tokens from app/tokens.css and strings from content/ui/en.json. content/ui/en.json must match the JSON block in UX_COPY.md; add missing keys exactly as written there. If you need a string or a value that does not exist, stop and ask me.
+2. Guide content: draft content is never displayed and never used by Crane. Unverified sections have empty items. A section is verified only with items, at least one official source on the allowlist, a date, a GitHub handle as verifier and a review date. Paraphrase sources; never copy their text.
+3. Secrets: never print, log, commit or send to the browser any token or key. .env.local, .studio/ and content/kb/ stay git-ignored. Provide .env.example with empty values. npm run dev must work with no .env.local, and the production build must succeed with no environment variables.
+4. Pages stay static: do not use headers(), cookies() or searchParams in layouts or pages. The language comes from the URL (/lug, /nyn, /ach; English is unprefixed). Sunbird clients, translation files and the knowledge base are server-only and never imported into client components.
+5. Privacy: never log or store users' questions, answers, or IP addresses. Logs hold only outcome codes, response kinds, latency and counts.
+6. Dependencies: do not add runtime dependencies without asking me. Dev dependencies for tests and tooling are fine if you tell me.
+7. Quality: mobile-first from 320px with no horizontal scroll, 44px tap targets, visible focus, reduced-motion support, semantic HTML. Every piece of logic gets vitest tests. Lint, TypeScript, validate:guides, validate:translations and the production build must pass before you finish.
+8. Process: do one stage at a time. Commit with the message I give you. Do not push until I confirm. Do not rewrite git history or delete files without telling me. When you finish, give a short summary, anything that differs from the specs and why, and any questions, then stop.
