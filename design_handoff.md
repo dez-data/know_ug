@@ -1,6 +1,6 @@
 # Handoff Spec: know_uganda (shared layout, home page, Crane page)
 
-How to read this: **Exact** values were extracted from the saved Framer HTML. **Derived** values were measured from the screenshots and should be checked against `/design-reference/`. Where Framer was desktop-only, the responsive rules below are new design decisions, and each says why.
+How to read this: **Exact** values were extracted from the original Framer design. **Derived** values were measured from the screenshots and should be checked against `/design-reference/`. Where Framer was desktop-only, the responsive rules below are new design decisions, and each says why.
 
 ---
 
@@ -285,5 +285,4 @@ The guides page is a **list of all guides**, and it works while every guide is s
 ## Reference
 
 - Screenshots: `/design-reference/know_uganda___Know_before_you_go.pdf` (home) and `/design-reference/crane_know_uganda.pdf` (Crane).
-- Saved HTML: `/design-reference/know_uganda___Know_before_you_go_home_page.html`.
 - Guides index and guide pages: specified in the section below. The Framer guide-page screenshot is still welcome to confirm the verified layout.
