@@ -1,0 +1,21 @@
+{
+  "comment": "Maintainers add domains with a recorded reason.",
+  "domains": [
+    "nira.go.ug",
+    "ursb.go.ug",
+    "immigration.go.ug",
+    "passports.go.ug",
+    "mofa.go.ug",
+    "ura.go.ug",
+    "finance.go.ug"
+  ],
+  "reasons": {
+    "nira.go.ug": "NIRA identity services",
+    "ursb.go.ug": "URSB business services",
+    "immigration.go.ug": "Immigration services",
+    "passports.go.ug": "Passport procedures",
+    "mofa.go.ug": "Ugandan missions publish passport procedures",
+    "ura.go.ug": "URA payment information",
+    "finance.go.ug": "Government finance information"
+  }
+}

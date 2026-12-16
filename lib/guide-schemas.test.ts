@@ -86,4 +86,28 @@ describe("guide and import schemas", () => {
       "http://example.com/widget-licence";
     expect(getImportSchemaErrors(insecureImport).length).toBeGreaterThan(0);
   });
+
+  it("requires null verification metadata on unverified sections and non-blank items", () => {
+    const guide = readGuide("apply-national-id.json");
+    const section = (
+      guide.sections as Record<string, Record<string, unknown>>
+    ).bring;
+
+    section.lastVerified = "2026-12-16";
+    expect(getGuideSchemaErrors(guide).length).toBeGreaterThan(0);
+
+    section.lastVerified = null;
+    section.verifiedBy = null;
+    section.items = ["  "];
+    expect(getGuideSchemaErrors(guide).length).toBeGreaterThan(0);
+
+    section.items = [];
+    const draftSection = (
+      guide.draft as {
+        sections: Record<string, Record<string, unknown>>;
+      }
+    ).sections.bring;
+    draftSection.items = [""];
+    expect(getGuideSchemaErrors(guide).length).toBeGreaterThan(0);
+  });
 });

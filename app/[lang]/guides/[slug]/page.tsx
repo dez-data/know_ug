@@ -23,6 +23,7 @@ import { createTranslationScope, t, type TranslationKey } from "@/lib/i18n";
 import { localizeGuide } from "@/lib/guide-localization";
 import { TranslationNotice } from "@/components/translation-notice";
 import { formatDate } from "@/lib/format-date";
+import { getGuideCorrectionUrl } from "@/lib/github";
 
 type GuidePageProps = {
   params: Promise<{ lang: Language; slug: string }>;
@@ -201,6 +202,9 @@ export default async function GuidePage({ params }: GuidePageProps) {
         date: formatDate(lastVerified),
       })
     : undefined;
+  const reportUrl = getGuideCorrectionUrl(guide.slug);
+  const reportLabel = translate("guide.report.label");
+  const reportHelp = translate("guide.report.help");
   const readTime = translate("guide.readTime", { n: guide.readMinutes });
   const sixSource = translate("six.source");
   const unverifiedAsk = status !== "verified"
@@ -269,6 +273,11 @@ export default async function GuidePage({ params }: GuidePageProps) {
                 />
               </div>
             </section>
+          </div>
+
+          <div className="guide-report">
+            <a href={reportUrl}>{reportLabel}</a>
+            <p>{reportHelp}</p>
           </div>
 
           {status !== "verified" && (

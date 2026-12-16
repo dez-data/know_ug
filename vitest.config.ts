@@ -18,6 +18,7 @@ export default defineConfig({
       "scripts/build-kb.test.ts",
       "scripts/translation-sync.test.ts",
       "scripts/validate-translations.test.ts",
+      "scripts/verify-permissions.test.ts",
     ],
   },
 });

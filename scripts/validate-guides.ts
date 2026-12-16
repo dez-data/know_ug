@@ -1,9 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadOfficialDomainsConfig } from "@/lib/governance";
 
 const sectionKeys = ["bring", "fees", "where", "time", "rejection"] as const;
 type SectionKey = (typeof sectionKeys)[number];
+const githubHandlePattern =
+  /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -43,6 +46,7 @@ function validateSource(
   source: unknown,
   file: string,
   field: string,
+  allowedDomains: readonly string[],
 ): asserts source is {
   label: string;
   url: string;
@@ -75,6 +79,20 @@ function validateSource(
   if (source.type !== "official" && source.type !== "secondary") {
     fail(file, `${field}.type`, 'must be "official" or "secondary".');
   }
+  if (source.type === "official") {
+    const host = new URL(source.url).hostname.toLowerCase();
+    if (
+      !allowedDomains.some(
+        (domain) => host === domain || host.endsWith(`.${domain}`),
+      )
+    ) {
+      fail(
+        file,
+        `${field}.url`,
+        `"${source.url}" uses an official host not on the allowlist.`,
+      );
+    }
+  }
   if (!isIsoDate(source.accessed)) {
     fail(file, `${field}.accessed`, "must be a valid ISO date (YYYY-MM-DD).");
   }
@@ -84,6 +102,7 @@ function validateSources(
   value: unknown,
   file: string,
   field: string,
+  allowedDomains: readonly string[],
 ): asserts value is Array<{
   label: string;
   url: string;
@@ -94,7 +113,7 @@ function validateSources(
     fail(file, field, "must be an array.");
   }
   value.forEach((source, index) =>
-    validateSource(source, file, `${field}[${index}]`),
+    validateSource(source, file, `${field}[${index}]`, allowedDomains),
   );
 }
 
@@ -126,6 +145,7 @@ function validateSection(
   file: string,
   key: SectionKey,
   today: string,
+  allowedDomains: readonly string[],
 ): void {
   const field = `sections.${key}`;
   if (!isRecord(value)) {
@@ -144,11 +164,13 @@ function validateSection(
   }
   if (
     !Array.isArray(value.items) ||
-    !value.items.every((item) => typeof item === "string")
+    !value.items.every(
+      (item) => typeof item === "string" && item.trim() !== "",
+    )
   ) {
-    fail(file, `${field}.items`, "must be an array of strings.");
+    fail(file, `${field}.items`, "must be an array of non-blank strings.");
   }
-  validateSources(value.sources, file, `${field}.sources`);
+  validateSources(value.sources, file, `${field}.sources`, allowedDomains);
   if (value.lastVerified !== null && !isIsoDate(value.lastVerified)) {
     fail(file, `${field}.lastVerified`, "must be a valid ISO date or null.");
   }
@@ -160,6 +182,12 @@ function validateSection(
   }
 
   if (value.status === "unverified") {
+    if (value.lastVerified !== null) {
+      fail(file, `${field}.lastVerified`, "must be null while the section is unverified.");
+    }
+    if (value.verifiedBy !== null) {
+      fail(file, `${field}.verifiedBy`, "must be null while the section is unverified.");
+    }
     if (value.reviewDueDate !== null) {
       fail(file, `${field}.reviewDueDate`, "must be null while the section is unverified.");
     }
@@ -203,11 +231,14 @@ function validateSection(
   if (value.lastVerified > today) {
     fail(file, `${field}.lastVerified`, "cannot be in the future.");
   }
-  if (typeof value.verifiedBy !== "string" || value.verifiedBy.trim() === "") {
+  if (
+    typeof value.verifiedBy !== "string" ||
+    !githubHandlePattern.test(value.verifiedBy)
+  ) {
     fail(
       file,
       `${field}.verifiedBy`,
-      "verified sections need a non-empty reviewer name.",
+      "verified sections need a valid GitHub handle.",
     );
   }
 }
@@ -216,6 +247,7 @@ function validateDraftSection(
   value: unknown,
   file: string,
   key: SectionKey,
+  allowedDomains: readonly string[],
 ): void {
   const field = `draft.sections.${key}`;
   if (!isRecord(value)) {
@@ -229,11 +261,13 @@ function validateDraftSection(
   ]);
   if (
     !Array.isArray(value.items) ||
-    !value.items.every((item) => typeof item === "string")
+    !value.items.every(
+      (item) => typeof item === "string" && item.trim() !== "",
+    )
   ) {
-    fail(file, `${field}.items`, "must be an array of strings.");
+    fail(file, `${field}.items`, "must be an array of non-blank strings.");
   }
-  validateSources(value.sources, file, `${field}.sources`);
+  validateSources(value.sources, file, `${field}.sources`, allowedDomains);
   if (
     !Array.isArray(value.conflicts) ||
     !value.conflicts.every((item) => typeof item === "string")
@@ -249,6 +283,7 @@ export function validateGuide(
   value: unknown,
   file: string,
   today: string,
+  allowedDomains: readonly string[] = loadOfficialDomainsConfig().domains,
 ): string {
   if (!isRecord(value)) {
     fail(file, "guide", "must be an object.");
@@ -295,7 +330,7 @@ export function validateGuide(
 
   validateKeys(value.sections, file, "sections");
   for (const key of sectionKeys) {
-    validateSection(value.sections[key], file, key, today);
+    validateSection(value.sections[key], file, key, today, allowedDomains);
   }
 
   if (!isRecord(value.draft)) {
@@ -307,7 +342,12 @@ export function validateGuide(
   }
   validateKeys(value.draft.sections, file, "draft.sections");
   for (const key of sectionKeys) {
-    validateDraftSection(value.draft.sections[key], file, key);
+    validateDraftSection(
+      value.draft.sections[key],
+      file,
+      key,
+      allowedDomains,
+    );
   }
 
   if (value._todo !== undefined && typeof value._todo !== "string") {
@@ -327,6 +367,7 @@ function validateGuideFiles(): number {
 
   const seenSlugs = new Set<string>();
   const today = new Date().toISOString().slice(0, 10);
+  const allowedDomains = loadOfficialDomainsConfig().domains;
   for (const name of files) {
     const path = join(directory, name);
     let data: unknown;
@@ -337,7 +378,7 @@ function validateGuideFiles(): number {
       throw new Error(`content/guides/${name}: JSON: ${message}`);
     }
 
-    const slug = validateGuide(data, name, today);
+    const slug = validateGuide(data, name, today, allowedDomains);
     if (seenSlugs.has(slug)) {
       fail(name, "slug", `duplicate slug "${slug}".`);
     }

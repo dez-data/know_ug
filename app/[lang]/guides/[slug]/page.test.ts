@@ -85,6 +85,26 @@ describe("unlisted guides", () => {
     }
   });
 
+  it.each(languages)(
+    "shows a correction issue link with the guide slug in the URL for %s",
+    async (lang) => {
+      const markup = renderToStaticMarkup(
+        await GuidePage({
+          params: Promise.resolve({ lang, slug: "apply-passport" }),
+        }),
+      );
+
+      expect(markup).toContain("Report a mistake");
+      expect(markup.indexOf("guide-report")).toBeGreaterThan(
+        markup.indexOf("guide-detail-list"),
+      );
+      expect(markup).toContain(
+        "template=guide-correction.yml&amp;title=Guide+correction%3A+apply-passport",
+      );
+      expect(markup).toContain("Guide+slug%3A+apply-passport");
+    },
+  );
+
   it("returns not found for an unlisted guide in every language", async () => {
     for (const lang of languages) {
       await expect(

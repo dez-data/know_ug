@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an improvement to the site.
+title: "Feature request: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help you do?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What change would help?
+    validations:
+      required: true

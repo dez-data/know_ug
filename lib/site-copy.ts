@@ -17,6 +17,8 @@ export function getSiteStrings(language: Language): SiteStrings {
     menuOpen: t("nav.menu.open"),
     menuClose: t("nav.menu.close"),
     footerSlogan: t("footer.slogan"),
+    footerDisclaimer: t("footer.disclaimer"),
+    footerPrivacy: t("footer.privacy"),
     aiTranslated: t("ai.translated"),
     notFound: {
       title: t("notfound.title"),

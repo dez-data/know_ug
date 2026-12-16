@@ -1,0 +1,5 @@
+{
+  "maintainers": ["dez-data"],
+  "requireSecondVerifier": false,
+  "reviewIntervalDays": 90
+}

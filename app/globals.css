@@ -292,6 +292,27 @@ button:focus-visible {
   padding-top: 24px;
 }
 
+.footer-bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px 24px;
+}
+
+.footer-privacy-link {
+  display: inline-flex;
+  min-height: var(--tap-min);
+  align-items: center;
+  color: var(--color-text-on-dark-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-privacy-link:hover {
+  color: var(--color-white);
+}
+
 .footer-wordmark {
   color: var(--color-white);
 }
@@ -1030,6 +1051,45 @@ button:focus-visible {
   font-size: 14px;
 }
 
+.guide-report {
+  margin-top: var(--space-4);
+  line-height: 1.5;
+}
+
+.guide-report a {
+  display: inline-block;
+  min-height: var(--tap-min);
+  padding: 10px 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guide-report p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.privacy-page {
+  padding: var(--space-18) var(--gutter) var(--space-22);
+}
+
+.privacy-page h1 {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-archivo), var(--font-heading);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+
+.privacy-page p {
+  margin: 0 0 var(--space-5);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
 .guide-ask-block {
   margin-top: var(--space-10);
 }
@@ -1297,6 +1357,11 @@ button:focus-visible {
   }
 
   .guide-page {
+    padding-top: var(--space-14);
+    padding-bottom: var(--space-14);
+  }
+
+  .privacy-page {
     padding-top: var(--space-14);
     padding-bottom: var(--space-14);
   }

@@ -1,0 +1,12 @@
+/content/guides/ @dez-data
+/content/VERIFIERS.json @dez-data
+/content/REVIEWERS.json @dez-data
+/content/config/ @dez-data
+/lib/crane/ @dez-data
+/scripts/ @dez-data
+/.github/ @dez-data
+
+# Add language reviewers when assigned:
+# /content/translations/lug/ @lug-reviewer
+# /content/translations/nyn/ @nyn-reviewer
+# /content/translations/ach/ @ach-reviewer

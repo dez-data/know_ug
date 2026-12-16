@@ -1,0 +1,563 @@
+{
+  "baseConfigs": {
+    "verifiers": { "verifiers": ["dez-data"] },
+    "reviewers": { "lug": [], "nyn": [], "ach": [] },
+    "officialDomains": {
+      "comment": "Maintainers add domains with a recorded reason.",
+      "domains": [
+        "nira.go.ug",
+        "ursb.go.ug",
+        "immigration.go.ug",
+        "passports.go.ug",
+        "mofa.go.ug",
+        "ura.go.ug",
+        "finance.go.ug"
+      ],
+      "reasons": {
+        "nira.go.ug": "NIRA identity services",
+        "ursb.go.ug": "URSB business services",
+        "immigration.go.ug": "Immigration services",
+        "passports.go.ug": "Passport procedures",
+        "mofa.go.ug": "Ugandan missions publish passport procedures",
+        "ura.go.ug": "URA payment information",
+        "finance.go.ug": "Government finance information"
+      }
+    },
+    "governance": {
+      "maintainers": ["dez-data"],
+      "requireSecondVerifier": false,
+      "reviewIntervalDays": 90
+    }
+  },
+  "cases": [
+    {
+      "name": "draft-only contribution",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "listed": false,
+            "sections": {},
+            "draft": { "sections": { "bring": { "items": [] } } }
+          },
+          "candidate": {
+            "listed": false,
+            "sections": {},
+            "draft": {
+              "sections": {
+                "bring": { "items": ["Check the current official requirements."] }
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": []
+    },
+    {
+      "name": "verified section item changed by contributor",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "listed": true,
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          },
+          "candidate": {
+            "listed": true,
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring a different document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["live guide fields changed"]
+    },
+    {
+      "name": "unverified contributor adds themselves to verifier list",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/VERIFIERS.json",
+          "base": { "verifiers": ["dez-data"] },
+          "candidate": { "verifiers": ["dez-data", "new-contributor"] }
+        }
+      ],
+      "expectedViolations": ["only a maintainer listed on the base branch"]
+    },
+    {
+      "name": "guide metadata changes do not require a verifier",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "title": "Passport guide",
+            "agency": "Immigration",
+            "listed": false,
+            "sections": {},
+            "draft": {}
+          },
+          "candidate": {
+            "title": "Passport application guide",
+            "agency": "Immigration",
+            "listed": false,
+            "sections": {},
+            "draft": {}
+          }
+        }
+      ],
+      "expectedViolations": []
+    },
+    {
+      "name": "trust configuration files require a maintainer",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/REVIEWERS.json",
+          "base": { "lug": [], "nyn": [], "ach": [] },
+          "candidate": { "lug": ["new-contributor"], "nyn": [], "ach": [] }
+        },
+        {
+          "path": "content/config/official-domains.json",
+          "base": { "domains": ["nira.go.ug"] },
+          "candidate": { "domains": ["nira.go.ug", "example.org"] }
+        },
+        {
+          "path": "content/config/governance.json",
+          "base": {
+            "maintainers": ["dez-data"],
+            "requireSecondVerifier": false,
+            "reviewIntervalDays": 90
+          },
+          "candidate": {
+            "maintainers": ["dez-data", "new-contributor"],
+            "requireSecondVerifier": false,
+            "reviewIntervalDays": 90
+          }
+        }
+      ],
+      "expectedViolations": [
+        "only a maintainer listed on the base branch",
+        "only a maintainer listed on the base branch",
+        "only a maintainer listed on the base branch"
+      ]
+    },
+    {
+      "name": "maintainer may update trust configuration",
+      "author": "dez-data",
+      "changes": [
+        {
+          "path": "content/VERIFIERS.json",
+          "base": { "verifiers": ["dez-data"] },
+          "candidate": { "verifiers": ["dez-data", "new-verifier"] }
+        },
+        {
+          "path": "content/REVIEWERS.json",
+          "base": { "lug": [], "nyn": [], "ach": [] },
+          "candidate": { "lug": [], "nyn": ["reviewer"], "ach": [] }
+        },
+        {
+          "path": "content/config/official-domains.json",
+          "base": { "domains": ["nira.go.ug"] },
+          "candidate": { "domains": ["nira.go.ug", "example.org"] }
+        },
+        {
+          "path": "content/config/governance.json",
+          "base": {
+            "maintainers": ["dez-data"],
+            "requireSecondVerifier": false,
+            "reviewIntervalDays": 90
+          },
+          "candidate": {
+            "maintainers": ["dez-data"],
+            "requireSecondVerifier": true,
+            "reviewIntervalDays": 90
+          }
+        }
+      ],
+      "expectedViolations": []
+    },
+    {
+      "name": "permission-list change cannot authorize live edit",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/VERIFIERS.json",
+          "base": { "verifiers": ["dez-data"] },
+          "candidate": { "verifiers": ["dez-data", "new-contributor"] }
+        },
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          },
+          "candidate": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring a different document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": [
+        "only a maintainer listed on the base branch",
+        "not a verifier on the base branch"
+      ]
+    },
+    {
+      "name": "translation changed to reviewed by non-reviewer",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/translations/lug/ui.json",
+          "base": {
+            "nav.guides": {
+              "text": "Eby'okulagirwamu",
+              "status": "machine"
+            }
+          },
+          "candidate": {
+            "nav.guides": {
+              "text": "Eby'okulagirwamu",
+              "status": "reviewed"
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["is marked reviewed"]
+    },
+    {
+      "name": "reviewer permission is specific to its language",
+      "author": "lug-reviewer",
+      "changes": [
+        {
+          "path": "content/translations/nyn/ui.json",
+          "base": {
+            "nav.guides": {
+              "text": "Old suggestion",
+              "status": "machine"
+            }
+          },
+          "candidate": {
+            "nav.guides": {
+              "text": "Reviewed suggestion",
+              "status": "reviewed"
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["not a nyn reviewer on the base branch"]
+    },
+    {
+      "name": "reviewer may mark translation reviewed",
+      "author": "lug-reviewer",
+      "changes": [
+        {
+          "path": "content/translations/lug/ui.json",
+          "base": {
+            "nav.guides": {
+              "text": "Eby'okulagirwamu",
+              "status": "machine"
+            }
+          },
+          "candidate": {
+            "nav.guides": {
+              "text": "Eby'okulagirwamu",
+              "status": "reviewed"
+            }
+          }
+        }
+      ],
+      "expectedViolations": []
+    },
+    {
+      "name": "editing a reviewed translation also requires a reviewer",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/translations/lug/ui.json",
+          "base": {
+            "nav.guides": {
+              "text": "Eby'okulagirwamu",
+              "status": "reviewed"
+            }
+          },
+          "candidate": {
+            "nav.guides": {
+              "text": "Eby'okulagirwamu okutereezeddwa",
+              "status": "reviewed"
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["is marked reviewed"]
+    },
+    {
+      "name": "machine translation changes do not require a reviewer",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/translations/lug/ui.json",
+          "base": {
+            "nav.guides": {
+              "text": "Old suggestion",
+              "status": "machine"
+            }
+          },
+          "candidate": {
+            "nav.guides": {
+              "text": "New suggestion",
+              "status": "machine"
+            }
+          }
+        }
+      ],
+      "expectedViolations": []
+    },
+    {
+      "name": "bot author may propose draft-only changes",
+      "author": "dependabot[bot]",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "listed": false,
+            "sections": {},
+            "draft": { "sections": { "bring": { "items": [] } } }
+          },
+          "candidate": {
+            "listed": false,
+            "sections": {},
+            "draft": {
+              "sections": {
+                "bring": { "items": ["Check the current official requirements."] }
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": []
+    },
+    {
+      "name": "official source on unknown domain",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": { "sections": {}, "draft": { "sections": { "bring": { "sources": [] } } } },
+          "candidate": {
+            "sections": {},
+            "draft": {
+              "sections": {
+                "bring": {
+                  "sources": [
+                    {
+                      "type": "official",
+                      "url": "https://official.example.org/requirements"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["https://official.example.org/requirements"]
+    },
+    {
+      "name": "official source on allowed subdomain",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": { "sections": {}, "draft": { "sections": { "bring": { "sources": [] } } } },
+          "candidate": {
+            "sections": {},
+            "draft": {
+              "sections": {
+                "bring": {
+                  "sources": [
+                    {
+                      "type": "official",
+                      "url": "https://portal.nira.go.ug/requirements"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": []
+    },
+    {
+      "name": "listed status change requires verifier",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": { "listed": false, "sections": {} },
+          "candidate": { "listed": true, "sections": {} }
+        }
+      ],
+      "expectedViolations": ["live guide fields changed"]
+    },
+    {
+      "name": "last verified date change requires verifier",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          },
+          "candidate": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-02",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["live guide fields changed"]
+    },
+    {
+      "name": "verifier handle change requires verifier",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          },
+          "candidate": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "another-verifier",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["live guide fields changed"]
+    },
+    {
+      "name": "review due date change requires verifier",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          },
+          "candidate": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-04-01"
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["live guide fields changed"]
+    },
+    {
+      "name": "verification status change requires verifier",
+      "author": "new-contributor",
+      "changes": [
+        {
+          "path": "content/guides/apply-passport.json",
+          "base": {
+            "sections": {
+              "bring": {
+                "status": "unverified",
+                "items": [],
+                "lastVerified": null,
+                "verifiedBy": null,
+                "reviewDueDate": null
+              }
+            }
+          },
+          "candidate": {
+            "sections": {
+              "bring": {
+                "status": "verified",
+                "items": ["Bring the listed document."],
+                "lastVerified": "2026-12-01",
+                "verifiedBy": "dez-data",
+                "reviewDueDate": "2027-03-01"
+              }
+            }
+          }
+        }
+      ],
+      "expectedViolations": ["live guide fields changed"]
+    }
+  ]
+}

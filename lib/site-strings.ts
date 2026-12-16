@@ -15,6 +15,8 @@ export type SiteStrings = {
   menuOpen: string;
   menuClose: string;
   footerSlogan: string;
+  footerDisclaimer: string;
+  footerPrivacy: string;
   aiTranslated: string;
   notFound: NotFoundStrings;
 };

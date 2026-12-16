@@ -1,0 +1,19 @@
+name: New guide request
+description: Suggest a guide topic for know_uganda.
+title: "Guide request: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include personal data. A request does not mean the guide is verified or will be published.
+  - type: textarea
+    id: topic
+    attributes:
+      label: What task should a guide cover?
+    validations:
+      required: true
+  - type: input
+    id: official-source
+    attributes:
+      label: Official source link, if known
+    validations:
+      required: false

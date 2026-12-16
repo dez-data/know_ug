@@ -2,17 +2,22 @@
   "name": "know-uganda",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "predev": "npm run build:kb",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "pretest": "npm run build:kb",
     "schema:check": "tsx scripts/schema-check.ts",
     "validate:guides": "tsx scripts/validate-guides.ts",
     "validate:translations": "tsx scripts/validate-translations.ts",
+    "verify:permissions": "tsx scripts/verify-permissions.ts",
     "test:translation-protection": "tsx --test scripts/translation-protection.test.ts",
     "test:translation-prompts": "tsx --test scripts/sunbird-prompts.test.ts",
     "translate": "node --conditions=react-server --env-file=.env.local --import tsx scripts/translate-content.ts",

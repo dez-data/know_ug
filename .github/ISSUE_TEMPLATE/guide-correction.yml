@@ -1,0 +1,42 @@
+name: Guide correction
+description: Report a possible error in a guide with an official source.
+title: "Guide correction: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include personal data such as names, ID numbers, or phone numbers.
+  - type: input
+    id: guide
+    attributes:
+      label: Guide
+      description: Enter the guide slug from its URL.
+    validations:
+      required: true
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      description: Name the guide section.
+    validations:
+      required: true
+  - type: textarea
+    id: what-is-wrong
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true
+  - type: input
+    id: official-source
+    attributes:
+      label: Official source link (required)
+      description: Provide the official page that supports this correction.
+    validations:
+      required: true
+  - type: input
+    id: date-checked
+    attributes:
+      label: Date you checked
+      description: Use YYYY-MM-DD.
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true

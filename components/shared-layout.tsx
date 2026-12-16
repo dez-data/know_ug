@@ -217,6 +217,8 @@ export function Nav({ lang, copy }: { lang: Language; copy: SiteStrings }) {
 }
 
 export function Footer({ copy }: { copy: SiteStrings }) {
+  const { language } = useLanguage();
+
   return (
     <footer className="site-footer">
       <FlagStripe className="footer-stripe" />
@@ -224,6 +226,7 @@ export function Footer({ copy }: { copy: SiteStrings }) {
         <div className="footer-top">
           <p className="footer-slogan">{copy.footerSlogan}</p>
           <div className="footer-notes">
+            <p>{copy.footerDisclaimer}</p>
             <p>{copy.demoNotice}</p>
             <p>{copy.aiTranslated}</p>
           </div>
@@ -231,10 +234,18 @@ export function Footer({ copy }: { copy: SiteStrings }) {
         <div className="footer-divider" />
         <div className="footer-bottom">
           <span className="footer-wordmark">know_uganda</span>
-          <LanguageSwitcher
-            languageLabel={copy.languageGroup}
-            variant="footer"
-          />
+          <div className="footer-bottom-links">
+            <Link
+              className="footer-privacy-link"
+              href={localizedHref(language, "/privacy")}
+            >
+              {copy.footerPrivacy}
+            </Link>
+            <LanguageSwitcher
+              languageLabel={copy.languageGroup}
+              variant="footer"
+            />
+          </div>
         </div>
       </div>
     </footer>
