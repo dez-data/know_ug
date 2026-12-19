@@ -1,11 +1,10 @@
 {
   "title": {
-    "text": "Saba National ID",
-    "sourceHash": "0c320ff5f60fba709ca2999716bf4996b1f75ab65a08bdc552a32270e25e26a1",
-    "status": "reviewed",
-    "needsReview": false,
-    "translatedOn": "2026-12-07",
-    "reviewedBy": "AI-assisted Luganda editorial pass"
+    "text": "",
+    "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "machine",
+    "needsReview": true,
+    "translatedOn": "2026-12-19"
   },
   "summary": {
     "text": "Laba ky’olina okuleeta, ssente z’olina okusasula ne w’olina okugenda okusaba National ID eri NIRA.",

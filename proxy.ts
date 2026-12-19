@@ -18,6 +18,8 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/_next/") ||
     pathname === "/api" ||
     pathname.startsWith("/api/") ||
+    pathname === "/studio" ||
+    pathname.startsWith("/studio/") ||
     pathname === "/dev" ||
     pathname.startsWith("/dev/") ||
     staticFilePath.test(pathname)
