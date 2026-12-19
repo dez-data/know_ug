@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function TestPage() { return <><h1>Test</h1><div className="studio-panel"><h2>Preview</h2><Link href="/guides">English preview</Link></div><div className="studio-panel"><h2>Crane console SHELL</h2><p>Connected in Stage 6.5.</p><label>Language<select><option>English</option><option>Luganda</option></select></label><input aria-label="Question" /><h3>Retrieved chunks</h3><div className="studio-panel" /><h3>Raw output</h3><div className="studio-panel" /><h3>Grounding result</h3><div className="studio-panel" /></div></>; }

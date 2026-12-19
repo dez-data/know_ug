@@ -6,3 +6,5 @@ node_modules/
 *.tsbuildinfo
 .studio/
 content/kb/
+app/studio/
+app/api/studio/

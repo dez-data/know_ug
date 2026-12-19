@@ -1,0 +1,16 @@
+:root { color-scheme: light; }
+.studio-shell { min-height: 100vh; background: #fff; color: #000; font-family: var(--font-body, system-ui); }
+.studio-shell header { border-bottom: 2px solid #000; padding: 12px 24px; display:flex; gap:24px; align-items:center; }
+.studio-shell nav { display:flex; gap:16px; flex-wrap:wrap; }
+.studio-shell nav a { color:#000; font-weight:700; }
+.studio-main { padding:24px; max-width:1200px; }
+.studio-table { width:100%; border-collapse:collapse; }
+.studio-table th,.studio-table td { border:1px solid #000; padding:8px; text-align:left; }
+.studio-panel { border:2px solid #000; padding:16px; margin:16px 0; }
+.studio-columns { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.studio-button,.studio-shell button { min-height:44px; border:2px solid #000; background:#fff; color:#000; padding:8px 12px; font-weight:700; }
+.studio-button.primary,.studio-shell button.primary { background:#fcdc04; }
+.studio-shell button:disabled { background:#ddd; color:#595959; }
+textarea,input,select { max-width:100%; border:2px solid #000; min-height:44px; padding:8px; font:inherit; }
+textarea { width:100%; min-height:160px; }
+@media(max-width:720px){ .studio-columns{grid-template-columns:1fr}.studio-shell header{align-items:flex-start;flex-direction:column}.studio-main{padding:16px} }

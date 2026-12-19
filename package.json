@@ -6,9 +6,11 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "tsx scripts/prepare-studio.ts && next dev",
     "predev": "npm run build:kb",
     "build": "next build",
+    "studio:prepare": "tsx scripts/prepare-studio.ts",
+    "studio:remove": "tsx scripts/remove-studio.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -27,7 +29,8 @@
     "translate:compare": "node --conditions=react-server --env-file=.env.local --import tsx scripts/translate-compare.ts",
     "translate:export": "tsx scripts/translate-export.ts",
     "translate:import": "tsx scripts/translate-import.ts",
-    "prebuild": "npm run validate:guides && npm run validate:translations && npm run build:kb"
+    "prebuild": "npm run studio:remove && npm run validate:guides && npm run validate:translations && npm run build:kb",
+    "postbuild": "npm run studio:remove"
   },
   "dependencies": {
     "next": "16.5.0",
