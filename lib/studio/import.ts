@@ -37,3 +37,7 @@ export function importPayload(text: string, byteLimit = 1024 * 1024): ImportResu
   }
   return { ok: true, errors: [], guides: root.guides, warnings };
 }
+
+export function sectionDiff(current: unknown, incoming: unknown): { equal:boolean; current:unknown; incoming:unknown } {
+  return { equal:JSON.stringify(current) === JSON.stringify(incoming), current, incoming };
+}

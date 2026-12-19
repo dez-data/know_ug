@@ -11,6 +11,7 @@
     "build": "next build",
     "studio:prepare": "tsx scripts/prepare-studio.ts",
     "studio:remove": "tsx scripts/remove-studio.ts",
+    "studio:walkthrough": "tsx scripts/studio-walkthrough.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

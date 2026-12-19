@@ -10,5 +10,6 @@ export default async function GuideEditor({ params }: { params: Promise<{ slug: 
   try {
     guide=readFileSync(join(process.cwd(),"content","guides",`${slug}.json`),"utf8");
   } catch { notFound(); }
-  return <GuideEditorClient slug={slug} initialGuide={JSON.stringify(JSON.parse(guide!),null,2)} />;
+  const parsed=JSON.parse(guide!) as {sections:unknown;draft:{collectedOn:string|null;sections:Record<string,{items:string[];sources:Array<{label:string;url:string;type:"official"|"secondary";accessed:string}>;conflicts:string[];notes:string}>};title:string;agency:string;category:string;summary:string;readMinutes:number;listed:boolean};
+  return <GuideEditorClient slug={slug} live={parsed.sections} draft={parsed.draft} metadata={{title:parsed.title,agency:parsed.agency,category:parsed.category,summary:parsed.summary,readMinutes:parsed.readMinutes,listed:parsed.listed}} />;
 }

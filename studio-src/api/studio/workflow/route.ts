@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { atomicWrite } from "@/lib/studio/files";
@@ -9,6 +9,7 @@ import { sameOriginPost, studioAccessEnabled } from "@/lib/studio/access";
 import { gitStatus, diffStat, createContentBranch, commitContent, pushBranch, pullRequestUrl, logContent, revertOnBranch } from "@/lib/studio/git";
 import { translateText } from "@/lib/sunbird/translate";
 import { sourceHash } from "@/lib/translation/hash";
+import { setCheck, readChecks } from "@/lib/studio/checks";
 
 type DraftSection = { items:string[]; sources:Array<{type:string;url:string;label?:string;accessed?:string}>; conflicts?:string[]; notes?:string };
 type GuideFile = {
@@ -39,12 +40,38 @@ export async function POST(request: NextRequest) {
   const action = body.action;
   const root = process.cwd();
   try {
+    if (action === "checks-load") return NextResponse.json({ checks:readChecks(root) });
+    if (action === "set-check") {
+      const section=String(body.section);
+      const text=String(body.text);
+      setCheck(root, `${section}:${text}`, text, Boolean(body.checked));
+      return NextResponse.json({ok:true});
+    }
     if (action === "import-check") {
       const text = String(body.text ?? "");
-      return NextResponse.json(importPayload(text));
+      const imported = importPayload(text);
+      if (!imported.ok) return NextResponse.json(imported);
+      const guides = (imported.guides ?? []) as Array<Record<string, unknown>>;
+      const existing = guides.map((incoming) => {
+        const slug = String(incoming.slug);
+        const path = guidePath(root, slug);
+        if (!existsSync(path)) return { slug, exists:false };
+        const current = JSON.parse(readFileSync(path,"utf8")) as Record<string, unknown> & {draft:{sections:Record<string,unknown>}};
+        const incomingDraft = (incoming.draft as {sections:Record<string,unknown>}).sections;
+        const sections = Object.fromEntries(Object.entries(incomingDraft).map(([key,value]) => [key,{
+          equal:JSON.stringify(current.draft?.sections?.[key] ?? null) === JSON.stringify(value),
+          current:current.draft?.sections?.[key] ?? null,
+          incoming:value,
+        }]));
+        const metadataKeys=["title","agency","category","summary","readMinutes","kind"];
+        return { slug, exists:true, sections, metadata:Object.fromEntries(metadataKeys.map((key)=>[key,{current:current[key],incoming:incoming[key]}])), warnings:imported.warnings };
+      });
+      return NextResponse.json({...imported, existing});
     }
     if (action === "import-apply") {
       const text = String(body.text ?? "");
+      const decisions = (body.decisions ?? {}) as Record<string,string>;
+      const metadataApproved = (body.metadataApproved ?? {}) as Record<string,boolean>;
       const imported = importPayload(text);
       if (!imported.ok) return NextResponse.json(imported, { status: 400 });
       for (const source of (imported.guides ?? []) as Array<Record<string, unknown>>) {
@@ -60,6 +87,28 @@ export async function POST(request: NextRequest) {
             draft,
           };
           atomicWrite(root, `content/guides/${slug}.json`, JSON.stringify(guide, null, 2) + "\n");
+        } else {
+          const guide = JSON.parse(readFileSync(path,"utf8")) as Record<string, unknown> & {draft:{sections:Record<string,DraftSection>;collectedOn?:string|null};updatedOn:string};
+          const incomingSections=(source.draft as {sections:Record<string,unknown>}).sections;
+          for (const [key,incomingSection] of Object.entries(incomingSections)) {
+            const decision=decisions[`${slug}:${key}`] ?? "skip";
+            if (decision === "replace") guide.draft.sections[key]=incomingSection as DraftSection;
+            if (decision === "merge") {
+              const current=guide.draft.sections[key] as DraftSection;
+              const incoming=incomingSection as DraftSection;
+              guide.draft.sections[key]={
+                ...current,
+                items:[...new Set([...current.items,...incoming.items])],
+                sources:[...current.sources,...incoming.sources],
+                conflicts:[...new Set([...(current.conflicts ?? []),...(incoming.conflicts ?? [])])],
+              };
+            }
+          }
+          for (const key of ["title","agency","category","summary","readMinutes","kind"]) {
+            if (metadataApproved[`${slug}:${key}`]) (guide as Record<string,unknown>)[key]=source[key];
+          }
+          guide.updatedOn=new Date().toISOString().slice(0,10);
+          atomicWrite(root, `content/guides/${slug}.json`, JSON.stringify(guide,null,2)+"\n");
         }
       }
       return NextResponse.json({ ok:true, imported:(imported.guides ?? []).length, warnings:imported.warnings });
@@ -69,6 +118,7 @@ export async function POST(request: NextRequest) {
       const path = guidePath(root, slug);
       const guide = JSON.parse(readFileSync(path, "utf8")) as GuideFile;
       guide.draft = body.draft as GuideFile["draft"];
+      if (body.metadata && typeof body.metadata==="object") Object.assign(guide, body.metadata);
       guide.updatedOn = new Date().toISOString().slice(0, 10);
       atomicWrite(root, `content/guides/${slug}.json`, JSON.stringify(guide, null, 2) + "\n");
       return NextResponse.json({ ok:true });
@@ -164,6 +214,50 @@ export async function POST(request: NextRequest) {
       };
       atomicWrite(root, relative, JSON.stringify(data,null,2)+"\n");
       return NextResponse.json({ ok:true });
+    }
+    if (action === "language-status") {
+      const lang=String(body.lang);
+      if (!["lug","nyn","ach"].includes(lang)) throw new Error("Invalid language.");
+      const uiPath=join(root,"content","translations",lang,"ui.json");
+      const ui=existsSync(uiPath)?JSON.parse(readFileSync(uiPath,"utf8")) as Record<string,{status?:string}>:{};
+      const guideDir=join(root,"content","translations",lang,"guides");
+      const guideFiles=existsSync(guideDir)?readdirSync(guideDir).filter((f)=>f.endsWith(".json")):[];
+      const uiReviewed=Object.values(ui).filter((entry)=>entry.status==="reviewed").length;
+      const uiTotal=Object.keys(ui).length;
+      let guideReviewed=0, guideTotal=0;
+      for (const file of guideFiles) {
+        const entries=JSON.parse(readFileSync(join(guideDir,file),"utf8")) as Record<string,{status?:string}>;
+        guideTotal+=Object.keys(entries).length; guideReviewed+=Object.values(entries).filter((entry)=>entry.status==="reviewed").length;
+      }
+      const ready=uiTotal>0&&uiReviewed===uiTotal&&guideTotal>0&&guideReviewed===guideTotal;
+      const config=JSON.parse(readFileSync(join(root,"content","config","languages.json"),"utf8")) as Record<string,{translationReady:boolean}>;
+      return NextResponse.json({ready,complete:ready,uiReviewed,uiTotal,guideReviewed,guideTotal,currentReady:Boolean(config[lang]?.translationReady)});
+    }
+    if (action === "language-ready") {
+      const lang=String(body.lang);
+      const reason=String(body.reason ?? "").trim();
+      if (!["lug","nyn","ach"].includes(lang)) throw new Error("Invalid language.");
+      const status=await (async()=>{
+        const uiPath=join(root,"content","translations",lang,"ui.json");
+        const ui=existsSync(uiPath)?JSON.parse(readFileSync(uiPath,"utf8")) as Record<string,{status?:string}>:{};
+        const guideDir=join(root,"content","translations",lang,"guides");
+        const files=existsSync(guideDir)?readdirSync(guideDir).filter((f)=>f.endsWith(".json")):[];
+        let totals=Object.values(ui).length,reviews=Object.values(ui).filter((entry)=>entry.status==="reviewed").length;
+        for(const file of files){const entries=JSON.parse(readFileSync(join(guideDir,file),"utf8")) as Record<string,{status?:string}>;totals+=Object.keys(entries).length;reviews+=Object.values(entries).filter((entry)=>entry.status==="reviewed").length;}
+        return totals>0&&reviews===totals;
+      })();
+      if (!status && !reason) return NextResponse.json({ok:false,reasons:["Language is incomplete. A written override reason is required."]},{status:400});
+      if (!status) {
+        const auditPath=".studio/translation-ready-overrides.json";
+        let audit:unknown[]=[];
+        if(existsSync(join(root,auditPath))) audit=JSON.parse(readFileSync(join(root,auditPath),"utf8")) as unknown[];
+        atomicWrite(root,auditPath,JSON.stringify([...audit,{lang,reason,handle:process.env.STUDIO_GITHUB_HANDLE ?? "",at:new Date().toISOString()}],null,2)+"\n");
+      }
+      const configPath=join(root,"content","config","languages.json");
+      const config=JSON.parse(readFileSync(configPath,"utf8")) as Record<string,{translationReady:boolean}>;
+      config[lang]={...config[lang],translationReady:Boolean(body.enabled)};
+      atomicWrite(root,"content/config/languages.json",JSON.stringify(config,null,2)+"\n");
+      return NextResponse.json({ok:true,overridden:!status});
     }
     return NextResponse.json({ error:"Unknown action." }, { status:400 });
   } catch (error) {
