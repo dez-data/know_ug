@@ -17,6 +17,16 @@ Suggest edits in the relevant translation files or CSV workflow. Machine transla
 
 Follow existing TypeScript and Next.js patterns. Add focused Vitest coverage for behavior changes, update directly related documentation, and run the relevant checks from the scripts table in [README.md](./README.md). Code changes must not add secrets or change public guide facts without following the guide path.
 
+## Secret scanning
+
+Run the same full-history Gitleaks scan used by CI locally:
+
+```sh
+gitleaks git --redact --config=.gitleaks.toml .
+```
+
+GitHub secret scanning and push protection are enabled for the repository.
+
 ## Pull requests
 
 Use the pull request template. Disclose AI assistance. Keep changes scoped, describe tests, and request changes rather than rewriting shared history.

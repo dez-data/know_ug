@@ -1,0 +1,30 @@
+[extend]
+useDefault = true
+
+# .env.example is the repository's intentional empty environment-variable template.
+[[allowlists]]
+description = "Allow the empty environment template."
+paths = [
+  '''(^|/)\.env\.example$''',
+]
+
+# evals/fixtures contains fake evaluation fixtures, not real credentials.
+[[allowlists]]
+description = "Allow fake evaluation fixtures."
+paths = [
+  '''(^|/)evals/fixtures(/|$)''',
+]
+
+# content/import-example contains fake example guide import data.
+[[allowlists]]
+description = "Allow fake guide import examples."
+paths = [
+  '''(^|/)content/import-example(/|$)''',
+]
+
+# scripts/fixtures contains fake test fixtures used by permission and validation tests.
+[[allowlists]]
+description = "Allow fake test fixtures."
+paths = [
+  '''(^|/)scripts/fixtures(/|$)''',
+]
