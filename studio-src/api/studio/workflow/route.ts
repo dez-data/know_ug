@@ -13,7 +13,7 @@ import { translationProblems } from "@/lib/studio/translation";
 import { setCheck, readChecks } from "@/lib/studio/checks";
 import { isValidGuideSlug } from "@/lib/studio/slug";
 import { discardChange, getChange, listChanges } from "@/lib/studio/changes";
-import { renderDiff } from "@/lib/studio/diff";
+import { renderDiff, renderPullRequestBody } from "@/lib/studio/diff";
 
 type DraftSection = { items:string[]; sources:Array<{type:string;url:string;label?:string;accessed?:string}>; conflicts?:string[]; notes?:string };
 type GuideFile = {
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     if (action === "changes-list") return NextResponse.json({ changes:listChanges(root) });
     if (action === "change-get") {
       const change=getChange(root,String(body.itemId));
-      return NextResponse.json({ change, diff:renderDiff(change.id,change.before,change.after) });
+      return NextResponse.json({ change, diff:renderDiff(change.id,change.before,change.after), pullRequestBody:renderPullRequestBody(change.id,change.before,change.after) });
     }
     if (action === "new-guide") {
       const slug = String(body.slug);
@@ -110,6 +110,23 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ ok:false, reasons:[`Import slug ${guides.map((guide)=>String(guide.slug)).join(", ") || "(missing)"} does not match this guide (${targetSlug}).`] }, { status:400 });
       }
       return NextResponse.json(imported);
+    }
+    if (action === "import-this-guide-apply") {
+      const targetSlug = String(body.slug);
+      const text = String(body.text ?? "");
+      const imported = importPayload(text);
+      if (!imported.ok) return NextResponse.json(imported, { status:400 });
+      const guides = (imported.guides ?? []) as Array<Record<string, unknown>>;
+      if (guides.length !== 1 || String(guides[0]?.slug) !== targetSlug) {
+        return NextResponse.json({ ok:false, reasons:[`Import slug ${guides.map((guide)=>String(guide.slug)).join(", ") || "(missing)"} does not match this guide (${targetSlug}).`] }, { status:400 });
+      }
+      const path = guidePath(root,targetSlug);
+      if (!existsSync(path)) return NextResponse.json({ok:false,reasons:["This guide does not exist."]},{status:404});
+      const guide = JSON.parse(readFileSync(path,"utf8")) as GuideFile;
+      guide.draft = (guides[0].draft as GuideFile["draft"]);
+      guide.updatedOn = new Date().toISOString().slice(0,10);
+      atomicWrite(root, `content/guides/${targetSlug}.json`, JSON.stringify(guide,null,2)+"\n");
+      return NextResponse.json({ok:true});
     }
     if (action === "import-apply") {
       const text = String(body.text ?? "");

@@ -84,6 +84,14 @@ async function main() {
 
     const studioPaths = [
       "/studio",
+      "/studio/guides",
+      "/studio/guides/apply-national-id",
+      "/studio/import",
+      "/studio/translate",
+      "/studio/review",
+      "/studio/test",
+      "/studio/publish",
+      "/studio/history",
       "/en/studio",
       "/lug/studio",
       "/nyn/studio",

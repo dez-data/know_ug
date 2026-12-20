@@ -93,6 +93,22 @@ export function renderDiff(itemId: string, before: Record<string, string | null>
   return output;
 }
 
+export function renderPullRequestBody(itemId: string, before: Record<string, string | null>, after: Record<string, string | null>): string {
+  const sections = renderDiff(itemId,before,after);
+  const lines = ["## Content changes",""];
+  for (const section of sections) {
+    lines.push(`### ${section.title}`);
+    for (const line of section.lines) lines.push(`- ${line}`);
+    lines.push("");
+  }
+  lines.push("<details><summary>Technical details</summary>");
+  lines.push("");
+  lines.push("Technical JSON is available in Studio's change details.");
+  lines.push("");
+  lines.push("</details>");
+  return lines.join("\n");
+}
+
 function describeList(before: unknown, after: unknown): string {
   const diff = listDiff(before, after);
   const parts: string[] = [];

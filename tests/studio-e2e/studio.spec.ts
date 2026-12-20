@@ -24,21 +24,41 @@ test("guide creation, editing, import rejection, discard and step-bar links", as
   await page.getByLabel("Summary").fill("A fixture guide.");
   await page.getByRole("button",{name:"Create guide"}).click();
   await expect(page).toHaveURL(/\/studio\/guides\/e2e-fixture-guide/,{timeout:15_000});
+  await page.goto("/studio/guides");
+  await expect(page.getByRole("link",{name:"E2E Fixture Guide"}).locator("..")).toContainText("New");
+  await expect(page.getByRole("link",{name:"E2E Fixture Guide"}).locator("..")).toContainText("Unlisted");
 
   await page.goto("/studio/guides/e2e-fixture-guide?guide=e2e-fixture-guide");
   await expect(page.getByRole("navigation",{name:"Guide workflow"})).toBeVisible();
+  await page.getByText("Metadata and listing",{exact:true}).click();
+  await page.getByLabel("Title").fill("E2E Fixture Guide edited");
+  await page.getByRole("button",{name:"Save draft"}).click();
+  await page.goto("/studio/guides/test-guide?guide=test-guide");
+  await expect(page.getByRole("combobox",{name:"Guide"})).toBeVisible();
+  await page.getByText("Metadata and listing",{exact:true}).click();
+  await page.getByLabel("Title").fill("Test guide edited");
+  await page.getByRole("button",{name:"Save draft"}).click();
+  await page.goto("/studio/guides");
+  await expect(page.getByRole("link",{name:"Test guide edited"}).locator("..")).toContainText("Edited");
+  await page.goto("/studio/guides/test-guide?guide=test-guide");
+  page.once("dialog",(dialog)=>dialog.accept());
+  await page.getByRole("button",{name:"Discard my changes to this guide"}).click();
+  await expect(page).toHaveURL(/\/studio\/guides(?:$|\?)/,{timeout:15_000});
+  await page.goto("/studio/guides/test-guide?guide=test-guide");
+  await expect(page.getByRole("heading",{name:"Guide editor: test-guide"})).toBeVisible();
+  await page.goto("/studio/guides/e2e-fixture-guide?guide=e2e-fixture-guide");
   await page.getByText("Import draft into this guide").click();
   await page.getByLabel("Paste JSON").fill(JSON.stringify({schemaVersion:1,guides:[{slug:"wrong-slug",kind:"process",title:"Wrong",agency:"A",category:"C",summary:"S",readMinutes:1,draft:{collectedOn:"2026-12-20",sections:Object.fromEntries(["bring","fees","where","time","rejection"].map((key)=>[key,{items:[],sources:[],conflicts:[],notes:""}]))}}]}));
   await page.getByRole("button",{name:"Check import for this guide"}).click();
   await expect(page.locator("p[role=alert]")).toContainText("does not match");
 
   await page.goto("/studio/guides");
-  await expect(page.getByRole("link",{name:"E2E Fixture Guide"})).toBeVisible();
+  await expect(page.getByRole("link",{name:"E2E Fixture Guide edited"})).toBeVisible();
   await page.goto("/studio/guides/e2e-fixture-guide?guide=e2e-fixture-guide");
   page.once("dialog", (dialog)=>dialog.accept());
   await page.getByRole("button",{name:"Discard my changes to this guide"}).click();
   await expect(page).toHaveURL(/\/studio\/guides(?:$|\?)/,{timeout:15_000});
-  await expect(page.getByRole("link",{name:"E2E Fixture Guide"})).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"E2E Fixture Guide edited"})).toHaveCount(0);
 
   for (const [index,path] of [["0","/studio/guides/test-guide"],["1","/studio/translate"],["2","/studio/review"],["3","/studio/test"],["4","/studio/publish"]] as const) {
     await page.goto("/studio/guides/test-guide?guide=test-guide");

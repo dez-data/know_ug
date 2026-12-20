@@ -72,7 +72,7 @@ export function listChanges(root: string): ChangeItem[] {
   }
 
   const settingsFiles = changed.filter((path) =>
-    path.startsWith("content/config/") ||
+    (path.startsWith("content/config/") && path !== "content/config/ui-key-labels.json") ||
     path === "content/VERIFIERS.json" ||
     path === "content/REVIEWERS.json");
   if (settingsFiles.length) {

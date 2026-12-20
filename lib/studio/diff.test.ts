@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderDiff } from "./diff";
+import { renderDiff, renderPullRequestBody } from "./diff";
 
 describe("Studio readable diffs", () => {
   it("renders guide metadata and section list changes without raw JSON", () => {
@@ -8,5 +8,6 @@ describe("Studio readable diffs", () => {
     const result = renderDiff("guide:example", { "content/guides/example.json": before }, { "content/guides/example.json": after });
     expect(result.some((section) => section.title === "Metadata" && section.lines.some((line) => line.includes("Old") && line.includes("New")))).toBe(true);
     expect(result.some((section) => section.title === "bring section" && section.lines.some((line) => line.includes("Live items")))).toBe(true);
+    expect(renderPullRequestBody("guide:example",{ "content/guides/example.json":before},{ "content/guides/example.json":after })).toContain("## Content changes");
   });
 });
