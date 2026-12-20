@@ -280,9 +280,11 @@ export function isTranslationEntry(value: unknown): value is TranslationEntry {
     isRecord(value) &&
     typeof value.text === "string" &&
     typeof value.sourceHash === "string" &&
-    (value.status === "machine" || value.status === "reviewed") &&
+    (value.status === "machine" || value.status === "edited" || value.status === "reviewed") &&
     typeof value.needsReview === "boolean" &&
     typeof value.translatedOn === "string" &&
+    (value.editedBy === undefined || typeof value.editedBy === "string") &&
+    (value.editedOn === undefined || typeof value.editedOn === "string") &&
     (value.reviewedBy === undefined || typeof value.reviewedBy === "string") &&
     (value.reviewedOn === undefined || typeof value.reviewedOn === "string")
   );

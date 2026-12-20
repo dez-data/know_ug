@@ -12,8 +12,8 @@ function run(): void {
     }
     const targets = loadTranslationTargets(language);
     const counts = {
-      ui: { fresh: 0, stale: 0, missing: 0, machine: 0, reviewed: 0 },
-      guides: { fresh: 0, stale: 0, missing: 0, machine: 0, reviewed: 0 },
+      ui: { fresh: 0, stale: 0, missing: 0, machine: 0, edited: 0, reviewed: 0 },
+      guides: { fresh: 0, stale: 0, missing: 0, machine: 0, edited: 0, reviewed: 0 },
     };
     for (const target of targets) {
       const entry = getExistingEntry(target);
@@ -34,11 +34,12 @@ type Counts = {
   stale: number;
   missing: number;
   machine: number;
+  edited: number;
   reviewed: number;
 };
 
 function formatCounts(counts: Counts): string {
-  return `fresh ${counts.fresh}, stale ${counts.stale}, missing ${counts.missing}, machine ${counts.machine}, reviewed ${counts.reviewed}`;
+  return `fresh ${counts.fresh}, stale ${counts.stale}, missing ${counts.missing}, machine ${counts.machine}, edited ${counts.edited}, reviewed ${counts.reviewed}`;
 }
 
 try {

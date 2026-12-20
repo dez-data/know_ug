@@ -1,0 +1,20 @@
+{
+  "nav":"Navigation",
+  "hero":"Home page, hero",
+  "ticket":"Home page, checklist ticket",
+  "six":"The six headings",
+  "guides":"Guides list",
+  "guide":"Guide page",
+  "crane":"Crane",
+  "status":"Status labels",
+  "privacy":"Privacy page",
+  "footer":"Footer",
+  "notfound":"Page not found",
+  "lang":"Language",
+  "ai":"Translation notices",
+  "translation":"Translation notices",
+  "demo":"Demo bar",
+  "skip":"Skip link",
+  "covers":"Home page, six things",
+  "language":"Home page, language section"
+}

@@ -84,7 +84,8 @@ function freshTranslation(
     typeof value.text !== "string" ||
     typeof value.sourceHash !== "string" ||
     value.sourceHash !== sourceHash(english) ||
-    (value.status !== "machine" && value.status !== "reviewed") ||
+    (value.status !== "machine" && value.status !== "edited" && value.status !== "reviewed") ||
+    value.status !== "reviewed" ||
     value.needsReview !== false
   ) {
     return undefined;

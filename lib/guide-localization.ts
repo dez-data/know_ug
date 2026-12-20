@@ -28,7 +28,7 @@ function parseEntry(value: unknown, key: string): TranslationEntry | undefined {
     !isRecord(value) ||
     typeof value.text !== "string" ||
     typeof value.sourceHash !== "string" ||
-    (value.status !== "machine" && value.status !== "reviewed") ||
+    (value.status !== "machine" && value.status !== "edited" && value.status !== "reviewed") ||
     typeof value.needsReview !== "boolean" ||
     typeof value.translatedOn !== "string" ||
     (value.reviewedOn !== undefined && typeof value.reviewedOn !== "string")
@@ -51,6 +51,7 @@ function resolveField(
   const entry = parseEntry(value, key);
   if (
     !entry ||
+    entry.status === "edited" ||
     entry.needsReview ||
     entry.sourceHash !== sourceHash(source)
   ) {

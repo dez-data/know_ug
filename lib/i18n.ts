@@ -90,7 +90,7 @@ function parseUiTranslations(
       !isRecord(entry) ||
       typeof entry.text !== "string" ||
       typeof entry.sourceHash !== "string" ||
-      (entry.status !== "machine" && entry.status !== "reviewed") ||
+      (entry.status !== "machine" && entry.status !== "edited" && entry.status !== "reviewed") ||
       typeof entry.needsReview !== "boolean" ||
       typeof entry.translatedOn !== "string" ||
       (entry.reviewedOn !== undefined && typeof entry.reviewedOn !== "string")
@@ -122,6 +122,7 @@ export function t(
   const entry = parseUiTranslations(language)[key];
   if (
     !entry ||
+    entry.status === "edited" ||
     entry.needsReview ||
     entry.sourceHash !== sourceHash(source)
   ) {

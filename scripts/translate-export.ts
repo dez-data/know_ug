@@ -34,7 +34,7 @@ function run(): void {
     const entry = getExistingEntry(target);
     if (
       !entry ||
-      (!options.all && entry.status !== "machine" && !entry.needsReview)
+      (!options.all && entry.status !== "machine" && entry.status !== "edited" && !entry.needsReview)
     ) {
       continue;
     }

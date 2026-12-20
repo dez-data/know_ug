@@ -9,6 +9,7 @@ import { sameOriginPost, studioAccessEnabled } from "@/lib/studio/access";
 import { gitStatus, diffStat, createContentBranch, commitContent, pushBranch, pullRequestUrl, logContent, revertOnBranch } from "@/lib/studio/git";
 import { translateText } from "@/lib/sunbird/translate";
 import { sourceHash } from "@/lib/translation/hash";
+import { translationProblems } from "@/lib/studio/translation";
 import { setCheck, readChecks } from "@/lib/studio/checks";
 
 type DraftSection = { items:string[]; sources:Array<{type:string;url:string;label?:string;accessed?:string}>; conflicts?:string[]; notes?:string };
@@ -201,17 +202,25 @@ export async function POST(request: NextRequest) {
       const key = String(body.key);
       const english = String(body.english);
       if (!["lug","nyn","ach"].includes(lang) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !key) throw new Error("Invalid translation target.");
+      const problems=translationProblems(english,String(body.text));
+      if ((body.edited || body.reviewed) && problems.length) throw new Error(problems.join(" "));
+      if (body.reviewed) {
+        const handle=String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? "");
+        const reviewers=JSON.parse(readFileSync(join(root,"content","REVIEWERS.json"),"utf8")) as Record<string,string[]>;
+        if (!reviewers[lang]?.includes(handle)) throw new Error(`Handle ${handle || "(unset)"} is not a reviewer for ${lang}.`);
+      }
       const relative = `content/translations/${lang}/guides/${slug}.json`;
       const path = join(root, relative);
       const data = existsSync(path) ? JSON.parse(readFileSync(path,"utf8")) as Record<string,unknown> : {};
-      data[key] = {
+      const base={
         text:String(body.text),
         sourceHash:sourceHash(english),
-        status:body.reviewed ? "reviewed":"machine",
-        needsReview:!Boolean(body.reviewed),
+        needsReview:false,
         translatedOn:new Date().toISOString().slice(0,10),
-        ...(body.reviewed ? { reviewedBy:String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? "") } : {}),
       };
+      data[key]=body.reviewed ? {...base,status:"reviewed",needsReview:false,reviewedBy:String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? ""),reviewedOn:new Date().toISOString().slice(0,10)} :
+        body.edited ? {...base,status:"edited",needsReview:true,editedBy:String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? ""),editedOn:new Date().toISOString().slice(0,10)} :
+        {...base,status:"machine",needsReview:true};
       atomicWrite(root, relative, JSON.stringify(data,null,2)+"\n");
       return NextResponse.json({ ok:true });
     }

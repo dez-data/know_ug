@@ -18,9 +18,9 @@ export default function TranslatePage() {
     setError("");
     try { const result=await studioPost("translate",{lang,text:english}); setText(String(result.text)); } catch(e){setError((e as Error).message);}
   }
-  async function save(reviewed:boolean) {
+  async function save(mode:"machine"|"edited"|"reviewed") {
     setError("");
-    try { await studioPost("translation-save",{lang,slug,key,english,text,reviewed,handle}); } catch(e){setError((e as Error).message);}
+    try { await studioPost("translation-save",{lang,slug,key,english,text,reviewed:mode==="reviewed",edited:mode==="edited",handle}); } catch(e){setError((e as Error).message);}
   }
   async function setReady(enabled:boolean){
     setError("");
@@ -37,6 +37,6 @@ export default function TranslatePage() {
       <button onClick={()=>setReady(true)}>Enable translationReady</button><button onClick={()=>setReady(false)}>Disable translationReady</button>
     </div>
     <div className="studio-columns"><section className="studio-panel"><h2>English</h2><textarea value={english} onChange={(e)=>setEnglish(e.target.value)} /><button onClick={requestTranslation}>Translate (confirmed request)</button></section>
-      <section className="studio-panel"><h2>Translation</h2><textarea value={text} onChange={(e)=>setText(e.target.value)} /><label>Reviewer handle <input value={handle} onChange={(e)=>setHandle(e.target.value)} /></label><button onClick={()=>save(false)}>Save machine translation</button> <button onClick={()=>save(true)}>Mark reviewed</button></section></div>
+      <section className="studio-panel"><h2>Translation</h2><textarea value={text} onChange={(e)=>setText(e.target.value)} /><label>Handle <input value={handle} onChange={(e)=>setHandle(e.target.value)} /></label><button onClick={()=>save("machine")}>Save machine translation</button><button onClick={()=>save("edited")}>Save human edit</button><button onClick={()=>save("reviewed")}>Mark reviewed</button></section></div>
   </>;
 }

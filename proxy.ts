@@ -14,6 +14,13 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
+    /^\/en\/studio(?:\/|$)/.test(pathname) ||
+    /^\/(?:lug|nyn|ach)\/studio(?:\/|$)/.test(pathname)
+  ) {
+    return new NextResponse(null, { status: 404 });
+  }
+
+  if (
     pathname === "/_next" ||
     pathname.startsWith("/_next/") ||
     pathname === "/api" ||

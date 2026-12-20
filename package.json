@@ -7,8 +7,10 @@
   },
   "scripts": {
     "dev": "tsx scripts/prepare-studio.ts && next dev",
+    "studio": "node --env-file-if-exists=.env.local --import tsx scripts/studio.ts",
+    "studio:e2e": "playwright test",
     "predev": "npm run build:kb",
-    "build": "next build",
+    "build": "tsx scripts/build-production.ts",
     "studio:prepare": "tsx scripts/prepare-studio.ts",
     "studio:remove": "tsx scripts/remove-studio.ts",
     "studio:walkthrough": "tsx scripts/studio-walkthrough.ts",
@@ -29,9 +31,7 @@
     "build:kb": "tsx scripts/build-kb.ts",
     "translate:compare": "node --conditions=react-server --env-file=.env.local --import tsx scripts/translate-compare.ts",
     "translate:export": "tsx scripts/translate-export.ts",
-    "translate:import": "tsx scripts/translate-import.ts",
-    "prebuild": "npm run studio:remove && npm run validate:guides && npm run validate:translations && npm run build:kb",
-    "postbuild": "npm run studio:remove"
+    "translate:import": "tsx scripts/translate-import.ts"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -44,6 +44,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "ajv": "^8.20.0",
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.55.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tsx": "^4.23.16",

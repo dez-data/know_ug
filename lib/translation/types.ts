@@ -1,9 +1,11 @@
 export type TranslationEntry = {
   text: string;
   sourceHash: string;
-  status: "machine" | "reviewed";
+  status: "machine" | "edited" | "reviewed";
   needsReview: boolean;
   translatedOn: string;
+  editedBy?: string;
+  editedOn?: string;
   reviewedBy?: string;
   reviewedOn?: string;
 };

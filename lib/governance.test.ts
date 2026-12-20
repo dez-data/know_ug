@@ -13,7 +13,7 @@ import {
 describe("governance trust configuration", () => {
   it("loads the current trust files with typed values", () => {
     expect(loadVerifierConfig().verifiers).toContain("dez-data");
-    expect(loadReviewerConfig()).toEqual({ lug: [], nyn: [], ach: [] });
+    expect(loadReviewerConfig()).toEqual({ lug: ["dez-data"], nyn: [], ach: [] });
     expect(loadOfficialDomainsConfig().domains).toContain("nira.go.ug");
     expect(loadGovernanceConfig()).toEqual({
       maintainers: ["dez-data"],
