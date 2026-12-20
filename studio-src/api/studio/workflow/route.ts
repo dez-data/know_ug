@@ -11,12 +11,16 @@ import { translateText } from "@/lib/sunbird/translate";
 import { sourceHash } from "@/lib/translation/hash";
 import { translationProblems } from "@/lib/studio/translation";
 import { setCheck, readChecks } from "@/lib/studio/checks";
+import { isValidGuideSlug } from "@/lib/studio/slug";
+import { discardChange, getChange, listChanges } from "@/lib/studio/changes";
+import { renderDiff } from "@/lib/studio/diff";
 
 type DraftSection = { items:string[]; sources:Array<{type:string;url:string;label?:string;accessed?:string}>; conflicts?:string[]; notes?:string };
 type GuideFile = {
   draft:{sections:Record<string,DraftSection>; collectedOn?:string|null};
   sections:Record<string,{status?:string;items?:string[];sources?:DraftSection["sources"];lastVerified?:string|null;verifiedBy?:string|null;reviewDueDate?:string|null}>;
   updatedOn:string;
+  listed?:boolean;
 };
 
 function guard(request: NextRequest): NextResponse | null {
@@ -41,6 +45,33 @@ export async function POST(request: NextRequest) {
   const action = body.action;
   const root = process.cwd();
   try {
+    if (action === "changes-list") return NextResponse.json({ changes:listChanges(root) });
+    if (action === "change-get") {
+      const change=getChange(root,String(body.itemId));
+      return NextResponse.json({ change, diff:renderDiff(change.id,change.before,change.after) });
+    }
+    if (action === "new-guide") {
+      const slug = String(body.slug);
+      if (!isValidGuideSlug(slug)) throw new Error("Slug must be kebab-case.");
+      if (existsSync(guidePath(root, slug))) throw new Error("A guide with this slug already exists.");
+      const today = new Date().toISOString().slice(0, 10);
+      const emptySection = () => ({ status:"unverified", items:[], sources:[], lastVerified:null, verifiedBy:null, reviewDueDate:null });
+      const emptyDraft = () => ({ items:[], sources:[], conflicts:[], notes:"" });
+      const guide = {
+        slug, title:String(body.title), agency:String(body.agency), category:String(body.category), summary:String(body.summary),
+        kind:["process","general"].includes(String(body.kind)) ? body.kind : "process", readMinutes:Number(body.readMinutes),
+        listed:false, updatedOn:today,
+        sections:Object.fromEntries(["bring","fees","where","time","rejection"].map((key)=>[key,emptySection()])),
+        draft:{ collectedOn:today, sections:Object.fromEntries(["bring","fees","where","time","rejection"].map((key)=>[key,emptyDraft()])) },
+      };
+      atomicWrite(root, `content/guides/${slug}.json`, JSON.stringify(guide,null,2)+"\n");
+      return NextResponse.json({ok:true,slug});
+    }
+    if (action === "discard-change") {
+      const itemId = body.itemId ? String(body.itemId) : `guide:${String(body.slug)}`;
+      discardChange(root, itemId);
+      return NextResponse.json({ok:true});
+    }
     if (action === "checks-load") return NextResponse.json({ checks:readChecks(root) });
     if (action === "set-check") {
       const section=String(body.section);
@@ -68,6 +99,17 @@ export async function POST(request: NextRequest) {
         return { slug, exists:true, sections, metadata:Object.fromEntries(metadataKeys.map((key)=>[key,{current:current[key],incoming:incoming[key]}])), warnings:imported.warnings };
       });
       return NextResponse.json({...imported, existing});
+    }
+    if (action === "import-this-guide") {
+      const targetSlug = String(body.slug);
+      const text = String(body.text ?? "");
+      const imported = importPayload(text);
+      if (!imported.ok) return NextResponse.json(imported);
+      const guides = (imported.guides ?? []) as Array<Record<string, unknown>>;
+      if (guides.length !== 1 || String(guides[0]?.slug) !== targetSlug) {
+        return NextResponse.json({ ok:false, reasons:[`Import slug ${guides.map((guide)=>String(guide.slug)).join(", ") || "(missing)"} does not match this guide (${targetSlug}).`] }, { status:400 });
+      }
+      return NextResponse.json(imported);
     }
     if (action === "import-apply") {
       const text = String(body.text ?? "");
@@ -118,8 +160,14 @@ export async function POST(request: NextRequest) {
       const slug = String(body.slug);
       const path = guidePath(root, slug);
       const guide = JSON.parse(readFileSync(path, "utf8")) as GuideFile;
+      const metadata = body.metadata as Record<string, unknown> | undefined;
+      if (metadata && metadata.listed === true && guide.listed !== true) {
+        const handle=process.env.STUDIO_GITHUB_HANDLE ?? "";
+        const verifiers=JSON.parse(readFileSync(join(root,"content","VERIFIERS.json"),"utf8")).verifiers as string[];
+        if (!verifiers.includes(handle)) throw new Error("Only verifiers may list a guide.");
+      }
       guide.draft = body.draft as GuideFile["draft"];
-      if (body.metadata && typeof body.metadata==="object") Object.assign(guide, body.metadata);
+      if (metadata && typeof metadata==="object") Object.assign(guide, metadata);
       guide.updatedOn = new Date().toISOString().slice(0, 10);
       atomicWrite(root, `content/guides/${slug}.json`, JSON.stringify(guide, null, 2) + "\n");
       return NextResponse.json({ ok:true });

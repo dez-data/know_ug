@@ -15,6 +15,7 @@
     "studio:remove": "tsx scripts/remove-studio.ts",
     "studio:walkthrough": "tsx scripts/studio-walkthrough.ts",
     "start": "next start",
+    "verify:production": "tsx scripts/verify-production.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

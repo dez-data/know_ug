@@ -22,6 +22,11 @@ execFileSync("git",["config","user.email","studio-e2e@example.invalid"],{cwd:tem
 execFileSync("git",["config","user.name","Studio E2E"],{cwd:temp});
 execFileSync("git",["add","."],{cwd:temp,stdio:"ignore"});
 execFileSync("git",["commit","-m","fixture"],{cwd:temp,stdio:"ignore"});
+const bare=join(temp,"-e2e-origin.git");
+execFileSync("git",["init","--bare",bare],{cwd:temp,stdio:"ignore"});
+execFileSync("git",["--git-dir",bare,"symbolic-ref","HEAD","refs/heads/main"],{cwd:temp,stdio:"ignore"});
+execFileSync("git",["remote","add","origin",bare],{cwd:temp,stdio:"ignore"});
+execFileSync("git",["push","-u","origin","main"],{cwd:temp,stdio:"ignore"});
 const child=spawn(process.execPath,[join(temp,"node_modules","next","dist","bin","next"),"dev","-H","127.0.0.1","-p","3100"],{cwd:temp,stdio:"inherit",env:{...process.env,STUDIO_ENABLED:"true",STUDIO_GITHUB_HANDLE:"dez-data"}});
 const shutdown=()=>{child.kill();rmSync(temp,{recursive:true,force:true});process.exit();};
 process.on("SIGINT",shutdown);process.on("SIGTERM",shutdown);
