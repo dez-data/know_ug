@@ -41,7 +41,7 @@
     "@types/react-dom": "^19",
     "ajv": "^8.20.0",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^3.2.4"
