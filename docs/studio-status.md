@@ -8,12 +8,41 @@ the Stage commits and running/coded Studio.
 
 ## Current completion
 
+- **Production isolation decision:** local builds use the copy-based build in
+  `scripts/build-production.ts`; CI and Vercel remove Studio in-place with
+  `scripts/remove-studio.ts` (guarded to those environments).
+- The Windows directory-junction approach failed because Turbopack could not
+  resolve `next/package.json` from the isolated `node_modules` junction.
+- `verify:production` proves that Studio routes/source are absent from the
+  production build and that the public production routes respond.
 - Production temporary-copy isolation is implemented and the served
   `verify:production` check passes.
 - Change detection, readable diffs, guide lifecycle, guide dropdown, step-bar,
   and temporary-clone lifecycle tests are implemented.
 - Configuration-only Studio exclusion was investigated and the copy fallback
   remains necessary.
+
+## Stage F1 validation
+
+| Check | Result |
+|---|---|
+| `npm test` | Pass: 24 files, 145 tests. |
+| `npm run lint` | Pass with one existing `studio-src/studio/layout.tsx` `<head>` warning; 0 errors. |
+| `npm run typecheck` | Pass. |
+| `npm run validate:guides` | Pass: 5 guide files. |
+| `npm run validate:translations` | Pass with one existing sourceHash warning for `lug/guides/apply-national-id.json: title`. |
+| `npm run schema:check` | Pass: 5 guides and import example. |
+| `npm run build:kb` | Pass: 5 listed guides per language, 0 chunks (KB source state). |
+| `npm run studio:e2e` | Pass (Playwright exit 0). |
+| `npm run verify:production` | Blocked: production build cannot fetch Archivo and Atkinson Hyperlegible Next from Google Fonts in this environment. |
+
+## Part A 1–6 claim verification
+
+The requested `COPILOT_PROMPTS_STAGE6_4_2.md` and standalone Part A report
+are not present in this checkout. The repository/search history contains no
+matching file, and the request was to ignore those source files. Therefore
+items 1–6 cannot be mapped or evidenced from their prompts and are reported
+as **Not done / source unavailable**, not as implemented claims.
 
 ## Windows node_modules link blocker
 

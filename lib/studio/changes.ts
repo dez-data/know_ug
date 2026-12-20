@@ -34,7 +34,7 @@ function changedFromOrigin(root: string): string[] {
     .map((path) => path.replace(/\\/g, "/"));
 }
 
-export function listChanges(root: string): ChangeItem[] {
+export function listChanges(root: string = process.cwd()): ChangeItem[] {
   try { git(root, ["fetch", "origin"]); } catch {}
   try { git(root, ["rev-parse", "--verify", "origin/main"]); } catch { return []; }
   const changed = changedFromOrigin(root);
@@ -91,7 +91,11 @@ function groupKind(root: string, files: string[]): ChangeKind {
   return "Edited";
 }
 
-export function getChange(root: string, itemId: string): ChangeItem & { before: Record<string, string | null>; after: Record<string, string | null> } {
+export function getChange(root: string, itemId: string): ChangeItem & { before: Record<string, string | null>; after: Record<string, string | null> };
+export function getChange(itemId: string): ChangeItem & { before: Record<string, string | null>; after: Record<string, string | null> };
+export function getChange(rootOrItemId: string, maybeItemId?: string): ChangeItem & { before: Record<string, string | null>; after: Record<string, string | null> } {
+  const root = maybeItemId ? rootOrItemId : process.cwd();
+  const itemId = maybeItemId ?? rootOrItemId;
   const item = listChanges(root).find((change) => change.id === itemId);
   if (!item) throw new Error("Change item not found.");
   const before: Record<string, string | null> = {};
@@ -103,7 +107,11 @@ export function getChange(root: string, itemId: string): ChangeItem & { before: 
   return { ...item, before, after };
 }
 
-export function discardChange(root: string, itemId: string): void {
+export function discardChange(root: string, itemId: string): void;
+export function discardChange(itemId: string): void;
+export function discardChange(rootOrItemId: string, maybeItemId?: string): void {
+  const root = maybeItemId ? rootOrItemId : process.cwd();
+  const itemId = maybeItemId ?? rootOrItemId;
   const item = listChanges(root).find((change) => change.id === itemId);
   if (!item) throw new Error("Change item not found.");
   for (const file of item.files) {

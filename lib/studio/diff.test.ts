@@ -10,4 +10,18 @@ describe("Studio readable diffs", () => {
     expect(result.some((section) => section.title === "bring section" && section.lines.some((line) => line.includes("Live items")))).toBe(true);
     expect(renderPullRequestBody("guide:example",{ "content/guides/example.json":before},{ "content/guides/example.json":after })).toContain("## Content changes");
   });
+
+  it("renders translation strings and status changes", () => {
+    const before = JSON.stringify({ greeting: { text: "Hello", status: "machine" }, removed: { text: "Old", status: "reviewed" } });
+    const after = JSON.stringify({ greeting: { text: "Hello edited", status: "reviewed" }, added: { text: "New", status: "fresh" } });
+    const result = renderDiff("interface", {
+      "content/translations/lug/ui.json": before,
+    }, {
+      "content/translations/lug/ui.json": after,
+    });
+    expect(result[0]?.lines.join("\n")).toContain("Changed string greeting");
+    expect(result[0]?.lines.join("\n")).toContain("Status greeting");
+    expect(result[0]?.lines.join("\n")).toContain("Added string added");
+    expect(result[0]?.lines.join("\n")).toContain("Removed string removed");
+  });
 });

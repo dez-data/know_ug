@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discardChange, listChanges } from "./changes";
@@ -48,5 +48,18 @@ describe("Studio change detection", () => {
     expect(changes.find((change) => change.id === "guide:new-guide")?.kind).toBe("New");
     discardChange(root, "guide:new-guide");
     expect(listChanges(root).some((change) => change.id === "guide:new-guide")).toBe(false);
+  }, 30_000);
+
+  it("restores an edited tracked guide and deletes an untracked new guide", () => {
+    const root = fixture();
+    const guide = join(root, "content/guides/example.json");
+    writeFileSync(guide, JSON.stringify({ slug: "example", title: "Discard me", sections: {}, draft: { sections: {} } }));
+    discardChange(root, "guide:example");
+    expect(JSON.parse(readFileSync(guide, "utf8")).title).toBe("Example");
+
+    const newGuide = join(root, "content/guides/untracked-new.json");
+    writeFileSync(newGuide, JSON.stringify({ slug: "untracked-new", title: "New" }));
+    discardChange(root, "guide:untracked-new");
+    expect(existsSync(newGuide)).toBe(false);
   }, 30_000);
 });
