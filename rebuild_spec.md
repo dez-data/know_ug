@@ -10,18 +10,17 @@ Goal: recreate the Framer design faithfully, make it fully responsive (phone fir
 5. `GOVERNANCE_SPEC.md`: open source roles, licences, verification rules, CI checks, repository files.
 6. This file: structure, content model, translation, Crane architecture, build order.
 
-**Precedence:** where this file and `DESIGN_HANDOFF.md` disagree on measurements or tokens, `DESIGN_HANDOFF.md` wins (its values come from the saved Framer HTML). Where this file and `UX_COPY.md` disagree on wording, `UX_COPY.md` wins.
+**Precedence:** where this file and `DESIGN_HANDOFF.md` disagree on measurements or tokens, `DESIGN_HANDOFF.md` wins (its values were extracted from the original Framer design). Where this file and `UX_COPY.md` disagree on wording, `UX_COPY.md` wins.
 
 Reference files (put them in `/design-reference/` in the repo and attach them to Copilot):
 - `know_uganda___Know_before_you_go.pdf` (home page, desktop)
 - `crane_know_uganda.pdf` (the /ask page, desktop)
-- `know_uganda___Know_before_you_go.html` (saved page, source of the tokens below)
 
 Rule: where this spec and the screenshots disagree, the screenshots win for visuals. Where the screenshots show a bug (listed in section 9), fix it.
 
 ---
 
-## 1. Design tokens (extracted from the saved Framer HTML)
+## 1. Design tokens (extracted from the original Framer design)
 
 **Colors**
 | Token | Value | Use |
@@ -297,3 +296,19 @@ Scope for now: **answers only from the verified guides.** If the guides don't co
 - Guide page screenshot, to match section 5.
 - Verified content for all guides; Crane is only as useful as that content.
 - Native-speaker review of Luganda, Runyankole, and Acholi.
+
+---
+
+## 13. Site status rules (what the site shows about verification and translation)
+
+These rules replace the earlier fixed notices. All of them are computed when the site is built, so publishing a guide redeploys the site with the right messages.
+
+**Demo bar.** The black bar ("Sample content, not official. Confirm at the office.") shows only while NO listed guide has a verified section, and never when `NEXT_PUBLIC_DEMO_BAR=false`. Once at least one listed guide has at least one verified section, the bar disappears. Each unverified or partly verified guide keeps its own status tag and notice, and the footer disclaimer always remains. The footer's first note line shows the demo notice while the bar shows; otherwise it shows `footer.disclaimer`.
+
+**Translation notices (non-English pages).** Count only strings that should be translated: protected-only strings (brand names, NIRA, URSB, numbers, dates, URLs) and keys listed in `content/config/untranslated-allowed.json` never count.
+- "This guide isn't translated yet. Showing the English version." (`translation.missing`) shows only if a visible translatable string has no fresh translation (missing or stale). If every translatable string on the page has a fresh translation (machine, edited or reviewed), it does not show.
+- "Translated by AI. Confirm details at the office." (`ai.translated`) shows only if at least one visible string is machine or edited (not reviewed). When every visible string is reviewed, no notice shows.
+- One notice at a time; "not translated yet" takes priority. The footer's AI note follows the same rule as the second notice.
+- A page counts only the strings it actually renders.
+
+**Home ticket.** The ticket shows a real guide, set in `content/config/site.json` (`ticketGuide`, default `apply-national-id`). Its tag shows `status.verified` with the latest verified date when all five sections are verified, `status.partial` when some are, and "Sample" only when none are. For each of the five stored sections, a verified section shows "See the guide" (a link to that section on the guide page) and an unverified one shows "Confirm at the office" in red. The sixth row ("Source and last verified") shows "See the guide" if any section is verified, otherwise "Confirm at the office". The initial tick state and the checkbox behaviour do not change. Every guide section has an anchor id (`bring`, `fees`, `where`, `time`, `rejection`, `source`).

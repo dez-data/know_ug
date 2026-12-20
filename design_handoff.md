@@ -108,7 +108,7 @@ Load both families with `next/font` (self-hosted). Use `font-display: swap` with
 
 | Component | Variant | Props | Notes |
 |---|---|---|---|
-| `DemoBar` | default | `text` | Black, white text centered, padding 10px 24px. Remove or replace when content is verified. |
+| `DemoBar` | default | `text` | Black, white text centered, padding 10px 24px. Shown only while no listed guide has a verified section (see `REBUILD_SPEC.md` site status rules). |
 | `SkipLink` | default | none | First focusable element. Visible only on focus. |
 | `Nav` | desktop, mobile | `lang`, `current` | Border-bottom 2px black. See nav section. |
 | `Brand` | default | none | 36px yellow square (2px black border, radius 4px) with bold "k", then wordmark. |
@@ -116,7 +116,7 @@ Load both families with `next/font` (self-hosted). Use `font-display: swap` with
 | `LanguageSwitcher` | nav, footer | `lang`, `onChange` | Gap 20px. Item padding `6px 0 4px`, 3px bottom border (red when selected, transparent otherwise). |
 | `Button` | primary (black), secondary (outlined) | `href`, `icon`, `size` | Radius 4px. Primary lg: black bg, white 18px/600 label, padding `16px 26px`, gap 12px, icon right. Secondary: 2px black border, same size. |
 | `FlagStripe` | ticket, panel, footer | `height` | Six equal segments: black, yellow, red, black, yellow, red. 14px high (footer exact, others derived). |
-| `Ticket` | home | `title`, `rows`, `tag` | Width 440px on desktop, 2px black border, radius 4px, white. Sections: stripes, bar, title, rows, footer. |
+| `Ticket` | home | `title`, `rows`, `tag` | Width 440px on desktop, 2px black border, radius 4px, white. Sections: stripes, bar, title, rows, footer. Data-driven from the guide named in `content/config/site.json`: verified sections show "See the guide" as a link, unverified ones show "Confirm at the office" in red. |
 | `TicketBar` | default | `label`, `tag` | Black, padding `12px 24px`, left label white bold, right tag yellow bold. |
 | `TicketRow` | default | `label`, `status`, `checked`, `onChange` | Padding `15px 0`, gap 14px, 2px dashed top border in `--color-rule-dashed`, side padding 24px from the ticket. Checkbox 24px. |
 | `Checkbox` | ticket (black when checked), cover (yellow outline) | `checked` | 24px, 2px border, radius 3px. Checked: black fill with white tick. Cover variant: black fill, yellow border, not interactive. |

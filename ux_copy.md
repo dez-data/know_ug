@@ -44,16 +44,6 @@ Use these strings exactly. Put them in `content/ui/en.json` (keys in section 6) 
 | Footer slogan | Make one trip, not two. |
 | Footer notice | Sample content, not official. Confirm at the office. |
 | Footer AI note | Translated by AI. Confirm details at the office. |
-| Footer disclaimer | know_uganda is an independent open source project. It is not a government service and is not affiliated with any agency. |
-| Footer privacy link | Privacy |
-
-### Privacy page
-| Element | Copy |
-|---|---|
-| Title | Privacy |
-| Paragraph 1 | know_uganda does not ask for your name or any personal details, and does not use advertising cookies. |
-| Paragraph 2 | If you use Crane, the question you send is processed by our servers and by the AI services we use to understand and translate it. Please do not type personal details such as ID numbers or phone numbers. Crane does not save your questions or its answers. |
-| Paragraph 3 | We keep only counts, such as how many questions were asked, to keep the service running and to prevent misuse. |
 
 ### Home
 | Element | Copy |
@@ -65,6 +55,7 @@ Use these strings exactly. Put them in `content/ui/en.json` (keys in section 6) 
 | Ticket bar left / right | Visit checklist / Sample |
 | Ticket title | National ID |
 | Ticket footer | Tick items off as you collect them. |
+| Ticket value, verified section | See the guide |
 | Ticket values (until verified) | Confirm at the office |
 | Guides heading | What do you need to do? |
 | Read time | {n} min read |
@@ -247,8 +238,8 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "ticket.bar": "Visit checklist",
   "ticket.tag": "Sample",
   "ticket.title": "National ID",
-  "ticket.legend": "Visit checklist: National ID",
   "ticket.footer": "Tick items off as you collect them.",
+  "ticket.value.see": "See the guide",
   "six.bring": "What to bring",
   "six.fees": "Fees",
   "six.where": "Where to go",
@@ -274,14 +265,7 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "translation.failed": "Translation isn’t available right now. Showing the English version.",
   "translation.missing": "This guide isn’t translated yet. Showing the English version.",
   "footer.slogan": "Make one trip, not two.",
-  "footer.disclaimer": "know_uganda is an independent open source project. It is not a government service and is not affiliated with any agency.",
-  "footer.privacy": "Privacy",
-  "privacy.title": "Privacy",
-  "privacy.p1": "know_uganda does not ask for your name or any personal details, and does not use advertising cookies.",
-  "privacy.p2": "If you use Crane, the question you send is processed by our servers and by the AI services we use to understand and translate it. Please do not type personal details such as ID numbers or phone numbers. Crane does not save your questions or its answers.",
-  "privacy.p3": "We keep only counts, such as how many questions were asked, to keep the service running and to prevent misuse.",
   "crane.title": "Ask Crane.",
-  "crane.name": "Crane",
   "crane.intro": "Crane answers questions about your visit using the guides on this site. Ask in English, Luganda, Runyankole or Acholi. Type your question or say it out loud.",
   "crane.point1": "Answers only from the guides.",
   "crane.point2": "Tells you which guide it used.",
@@ -307,13 +291,6 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "crane.cancel": "Cancel",
   "crane.done": "Done speaking",
   "crane.answer.unverified": "I can’t tell you the {topic} yet, because it hasn’t been verified for this guide. Confirm at the office before you go. These questions will help when you get there:",
-  "crane.answer.intro.bring": "From the guide “{guide}”, here is what to bring:",
-  "crane.answer.intro.fees": "From the guide “{guide}”, here is what it costs:",
-  "crane.answer.intro.where": "From the guide “{guide}”, here is where to go:",
-  "crane.answer.intro.time": "From the guide “{guide}”, here is how long it takes:",
-  "crane.answer.intro.rejection": "From the guide “{guide}”, here is why applications get turned back:",
-  "crane.answer.whichGuide": "Which guide do you mean?",
-  "crane.answer.clarify": "What would you like to know about “{guide}”?",
   "crane.answer.q1": "Is this the right office for my application?",
   "crane.answer.q2": "Do I need original documents, copies, or both?",
   "crane.answer.q3": "What should I bring if I have to come back?",
@@ -353,8 +330,6 @@ Note: the index intro must change when the first guide is verified. Build it fro
   "guide.unverified.ask": "Ask at the office",
   "guide.unverified.prep": "Prepare for any office visit",
   "guide.unverified.crane": "Ask Crane",
-  "guide.report.label": "Report a mistake",
-  "guide.report.help": "Found something wrong? Tell us and we will check it against the official source.",
   "crane.privacy": "Please don’t type personal details such as ID or phone numbers. Ask your question without them.",
   "crane.topic.bring": "document list",
   "crane.topic.fees": "fees",
