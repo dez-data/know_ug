@@ -14,6 +14,7 @@ import { setCheck, readChecks } from "@/lib/studio/checks";
 import { isValidGuideSlug } from "@/lib/studio/slug";
 import { discardChange, getChange, listChanges } from "@/lib/studio/changes";
 import { renderDiff, renderPullRequestBody } from "@/lib/studio/diff";
+import { clearTranslationFileCache, findTarget, getExistingEntry, loadTranslationTargets, saveTranslationEntry } from "@/scripts/translation-data";
 
 type DraftSection = { items:string[]; sources:Array<{type:string;url:string;label?:string;accessed?:string}>; conflicts?:string[]; notes?:string };
 type GuideFile = {
@@ -263,10 +264,9 @@ export async function POST(request: NextRequest) {
     }
     if (action === "translation-save") {
       const lang = String(body.lang);
-      const slug = String(body.slug);
       const key = String(body.key);
       const english = String(body.english);
-      if (!["lug","nyn","ach"].includes(lang) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !key) throw new Error("Invalid translation target.");
+      if (!["lug","nyn","ach"].includes(lang) || !key) throw new Error("Invalid translation target.");
       const problems=translationProblems(english,String(body.text));
       if ((body.edited || body.reviewed) && problems.length) throw new Error(problems.join(" "));
       if (body.reviewed) {
@@ -274,19 +274,18 @@ export async function POST(request: NextRequest) {
         const reviewers=JSON.parse(readFileSync(join(root,"content","REVIEWERS.json"),"utf8")) as Record<string,string[]>;
         if (!reviewers[lang]?.includes(handle)) throw new Error(`Handle ${handle || "(unset)"} is not a reviewer for ${lang}.`);
       }
-      const relative = `content/translations/${lang}/guides/${slug}.json`;
-      const path = join(root, relative);
-      const data = existsSync(path) ? JSON.parse(readFileSync(path,"utf8")) as Record<string,unknown> : {};
       const base={
         text:String(body.text),
         sourceHash:sourceHash(english),
-        needsReview:false,
+        needsReview:true,
         translatedOn:new Date().toISOString().slice(0,10),
       };
-      data[key]=body.reviewed ? {...base,status:"reviewed",needsReview:false,reviewedBy:String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? ""),reviewedOn:new Date().toISOString().slice(0,10)} :
-        body.edited ? {...base,status:"edited",needsReview:true,editedBy:String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? ""),editedOn:new Date().toISOString().slice(0,10)} :
-        {...base,status:"machine",needsReview:true};
-      atomicWrite(root, relative, JSON.stringify(data,null,2)+"\n");
+      const entry=body.reviewed ? {...base,status:"reviewed" as const,needsReview:false,reviewedBy:String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? ""),reviewedOn:new Date().toISOString().slice(0,10)} :
+        body.edited ? {...base,status:"edited" as const,editedBy:String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? ""),editedOn:new Date().toISOString().slice(0,10)} :
+        {...base,status:"machine" as const};
+      clearTranslationFileCache();
+      const target=findTarget(loadTranslationTargets(lang as "lug"|"nyn"|"ach"),key);
+      saveTranslationEntry(target,entry);
       return NextResponse.json({ ok:true });
     }
     if (action === "language-status") {
@@ -332,6 +331,17 @@ export async function POST(request: NextRequest) {
       config[lang]={...config[lang],translationReady:Boolean(body.enabled)};
       atomicWrite(root,"content/config/languages.json",JSON.stringify(config,null,2)+"\n");
       return NextResponse.json({ok:true,overridden:!status});
+    }
+    if (action === "translation-rows") {
+      const lang = String(body.lang);
+      if (!["lug","nyn","ach"].includes(lang)) throw new Error("Invalid language.");
+      clearTranslationFileCache();
+      const rows = loadTranslationTargets(lang as "lug"|"nyn"|"ach").map((target) => {
+        const entry = getExistingEntry(target);
+        const status=!entry ? "missing" : entry.sourceHash!==sourceHash(target.english) ? "stale" : entry.status;
+        return { key: target.key, english: target.english, kind: target.kind, slug:"slug" in target ? target.slug : undefined, field: "field" in target ? target.field : undefined, section:"section" in target ? target.section : undefined, index:"index" in target ? target.index : undefined, status, entry: entry ?? null };
+      });
+      return NextResponse.json({ rows });
     }
     return NextResponse.json({ error:"Unknown action." }, { status:400 });
   } catch (error) {

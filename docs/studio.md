@@ -17,8 +17,19 @@ Open Guides, choose a guide and section, edit draft items and sources, resolve c
 ### Translate
 Choose Interface text or a guide scope and a language. Filter and edit rows, request Sunbird translations, save human edits, and mark reviewed entries. Machine and edited entries are not reviewed.
 
+The F2 Translate screen has scope, language, status and search controls, a
+row table, inline edit/save actions, Sunbird batch and retry progress,
+coverage/glossary tabs, and reviewer-handle checks. Glossary targets are
+validated from `content/translations/glossary.json`; `edited` remains
+human-changed, not reviewed.
+
 ### Review
 Review queue lists entries waiting for reviewers in languages assigned to the configured handle.
+
+The F2 Review queue separates My work and From contributors. Contributor PR
+summaries are read from the GitHub API for the repository in `origin`; optional
+`STUDIO_GITHUB_TOKEN` authentication is supported. GitHub remains the approval
+surface.
 
 ### Publish
 Select changed items, review readable diffs and validation results, then publish a partial set through a temporary worktree. Publishing never pushes `main`.

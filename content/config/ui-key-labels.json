@@ -1,4 +1,5 @@
 {
+  "priority": ["nav","hero","ticket","six","guides","status","footer","language","covers","guide","translation","ai"],
   "nav":"Navigation",
   "hero":"Home page, hero",
   "ticket":"Home page, checklist ticket",

@@ -2,7 +2,8 @@ export function readableKey(key:string,labels:Record<string,string>):string {
   const prefix=key.split(".")[0];
   const rest=key.includes(".")?key.slice(key.indexOf(".")+1):key;
   const words=rest.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[._-]+/g," ").trim();
-  return `${labels[prefix] ?? "Other"}${words ? ` — ${words}`:""}`;
+  const label=typeof labels[prefix] === "string" ? labels[prefix] : "Other";
+  return `${label}${words ? ` — ${words}`:""}`;
 }
 
 export function placeholders(text:string):string[] {
