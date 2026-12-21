@@ -133,7 +133,7 @@ export default function TranslatePage(){
    const problems=text ? translationProblems(row.english,text) : [];
    const where=keyLabel(row.key);
    const fallbackLocation=where.rest?`${where.label} — ${where.rest}`:where.label;
-   return <tr key={row.key}><td>{row.location??fallbackLocation}<br/><small style={{color:"#666",userSelect:"all"}}>{row.key}</small></td>
+   return <tr key={row.key}><td>{row.location || fallbackLocation}<br/><small style={{color:"#666",userSelect:"all"}}>{row.key}</small></td>
     <td><Highlight text={row.english}/></td>
     <td><textarea aria-label={`Translation for ${row.key}`} value={text} onChange={e=>setDraft({...draft,[row.key]:e.target.value})}/>{problems.length>0&&<small role="alert">{problems.join(" ")}</small>}</td>
     <td>{row.status}</td>

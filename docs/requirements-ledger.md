@@ -8,10 +8,10 @@
 | A4 | Guide step bar | Done | Guide editor and Studio chrome render and link the workflow step bar. |
 | B1 | Translation status model (machine, edited, reviewed, missing, stale) used across the code | Partial | Shared status/freshness helpers exist, but not every translation surface consistently consumes the complete model. |
 | B2 | Glossary data, panel and warnings | Partial | Glossary data and typed loader/warnings are present; the full Translate panel is not complete. |
-| B3 | Translate screen: scope and language dropdowns, readable labels, filters, search, priority first | Done | R2 Translate screen has URL-backed scope/language controls, labels, status/search/priority controls and guide/UI rows. |
-| B4 | Sunbird batch translation: confirm count, progress, resume, retry | Done | R2 batch runner confirms, reports progress/save-per-string, retains failures, stops auth/rate-limit errors and offers retry/re-run continuation. |
-| B5 | Inline editing with placeholder and protected-term checks | Done | R2 inline translation editing shows live protection warnings and server-side save protection checks block invalid edits/batch output. |
-| B6 | Mark reviewed with reviewer permission | Done | R2 per-row and shown-row review actions enforce the configured handle against language reviewer lists and explain denied permission. |
+| B3 | Translate screen: scope and language dropdowns, readable labels, filters, search, priority first | Done | R2 Translate screen has URL-backed scope/language controls, readable labels, status/search/priority controls and guide/UI rows; temporary-clone R2 Playwright workflow and axe checks pass. |
+| B4 | Sunbird batch translation: confirm count, progress, resume, retry | Done | R2 batch runner confirms, reports progress/save-per-string, retains failures, stops auth/rate-limit errors and offers retry/re-run continuation; mocked temporary-clone workflow passes. |
+| B5 | Inline editing with placeholder and protected-term checks | Done | R2 inline editing shows live protection warnings and server-side save checks block invalid edits/batch output; temporary-clone workflow passes. |
+| B6 | Mark reviewed with reviewer permission | Done | R2 per-row and shown-row review actions enforce the configured handle against language reviewer lists and explain denied permission; temporary-clone reviewer coverage passes. |
 | B7 | Page coverage | Not done | No complete Studio coverage view is implemented. |
 | B8 | Language readiness card and switch | Partial | Readiness calculations and controls exist; the complete card/override/detail UX is partial. |
 | B9 | CSV export and import | Partial | CLI export/import groundwork exists; complete Studio CSV workflow is not delivered. |

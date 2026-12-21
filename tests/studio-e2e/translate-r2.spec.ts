@@ -19,7 +19,7 @@ test("Translate R2 scope, language, labels, batch, edit, review", async ({ page 
   await expect(page.getByRole("combobox",{name:"Scope",exact:true}).locator('option[value="test-guide"]')).toBeAttached({timeout:15_000});
   await page.getByRole("combobox",{name:"Scope",exact:true}).selectOption("test-guide");
   await expect(page).toHaveURL(/guide=test-guide/);
-  await expect(page.getByText(/Test guide/).first()).toBeVisible();
+  await expect(page.getByText(/Test guide,.*item 1/).first()).toBeVisible();
   const englishPlaceholder=page.getByText("Bring NIRA card {language}.",{exact:true});
   if(await englishPlaceholder.count()) {
     const row=englishPlaceholder.locator("xpath=ancestor::tr");

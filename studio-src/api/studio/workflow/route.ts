@@ -360,7 +360,7 @@ export async function POST(request: NextRequest) {
         const entry = getExistingEntry(target);
         const status=!entry ? "missing" : entry.sourceHash!==sourceHash(target.english) ? "stale" : entry.status;
         let location="";
-        if(target.kind==="ui") location=target.field;
+        if(target.kind==="ui") location="";
         if(target.kind==="guide"||target.kind==="guide-item") {
           const guide=JSON.parse(readFileSync(join(root,"content","guides",`${target.slug}.json`),"utf8")) as {title:string};
           const headings:Record<string,string>={bring:"What to bring",fees:"Fees",where:"Where to go",time:"How long it takes",rejection:"Why applications get turned back"};
