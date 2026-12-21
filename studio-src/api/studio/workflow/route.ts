@@ -7,9 +7,10 @@ import { importPayload } from "@/lib/studio/import";
 import { canPromote, takeDown } from "@/lib/studio/promote";
 import { sameOriginPost, studioAccessEnabled } from "@/lib/studio/access";
 import { gitStatus, diffStat, createContentBranch, commitContent, pushBranch, pullRequestUrl, logContent, revertOnBranch } from "@/lib/studio/git";
-import { translateText } from "@/lib/sunbird/translate";
+import { translateText, SunbirdTranslateError } from "@/lib/sunbird/translate";
 import { sourceHash } from "@/lib/translation/hash";
 import { translationProblems } from "@/lib/studio/translation";
+import { getProtectionFailures } from "@/lib/translation/protect";
 import { setCheck, readChecks } from "@/lib/studio/checks";
 import { isValidGuideSlug } from "@/lib/studio/slug";
 import { discardChange, getChange, listChanges } from "@/lib/studio/changes";
@@ -46,6 +47,18 @@ export async function POST(request: NextRequest) {
   const action = body.action;
   const root = process.cwd();
   try {
+    if (action === "studio-config") {
+      const reviewers=JSON.parse(readFileSync(join(root,"content","REVIEWERS.json"),"utf8")) as Record<string,string[]>;
+      return NextResponse.json({handle:process.env.STUDIO_GITHUB_HANDLE ?? "",reviewers});
+    }
+    if (action === "guides-list") {
+      const dir=join(root,"content","guides");
+      const guides=readdirSync(dir).filter((file)=>file.endsWith(".json")).map((file)=>{
+        const guide=JSON.parse(readFileSync(join(dir,file),"utf8")) as {slug:string;title:string;listed?:boolean};
+        return {slug:guide.slug,title:guide.title,listed:Boolean(guide.listed)};
+      }).filter((guide)=>guide.listed).sort((a,b)=>a.title.localeCompare(b.title));
+      return NextResponse.json({guides});
+    }
     if (action === "changes-list") return NextResponse.json({ changes:listChanges(root) });
     if (action === "change-get") {
       const change=getChange(root,String(body.itemId));
@@ -259,16 +272,23 @@ export async function POST(request: NextRequest) {
     if (action === "translate") {
       const lang = String(body.lang);
       if (!["lug","nyn","ach"].includes(lang)) throw new Error("Invalid language.");
-      const text = await translateText({ text:String(body.text), target:lang as "lug"|"nyn"|"ach" });
-      return NextResponse.json({ text });
+      try {
+        const text = await translateText({ text:String(body.text), target:lang as "lug"|"nyn"|"ach" });
+        return NextResponse.json({ text });
+      } catch(error) {
+        if(error instanceof SunbirdTranslateError) return NextResponse.json({error:error.message,code:error.code},{status:error.code==="auth"?401:error.code==="rate_limit"?429:400});
+        throw error;
+      }
     }
     if (action === "translation-save") {
       const lang = String(body.lang);
       const key = String(body.key);
       const english = String(body.english);
       if (!["lug","nyn","ach"].includes(lang) || !key) throw new Error("Invalid translation target.");
-      const problems=translationProblems(english,String(body.text));
+      const problems=getProtectionFailures(english,String(body.text));
+      if(problems.length===0) problems.push(...translationProblems(english,String(body.text)));
       if ((body.edited || body.reviewed) && problems.length) throw new Error(problems.join(" "));
+      if(body.machine && problems.length) return NextResponse.json({error:problems.join(" ")},{status:400});
       if (body.reviewed) {
         const handle=String(body.handle ?? process.env.STUDIO_GITHUB_HANDLE ?? "");
         const reviewers=JSON.parse(readFileSync(join(root,"content","REVIEWERS.json"),"utf8")) as Record<string,string[]>;
@@ -339,7 +359,14 @@ export async function POST(request: NextRequest) {
       const rows = loadTranslationTargets(lang as "lug"|"nyn"|"ach").map((target) => {
         const entry = getExistingEntry(target);
         const status=!entry ? "missing" : entry.sourceHash!==sourceHash(target.english) ? "stale" : entry.status;
-        return { key: target.key, english: target.english, kind: target.kind, slug:"slug" in target ? target.slug : undefined, field: "field" in target ? target.field : undefined, section:"section" in target ? target.section : undefined, index:"index" in target ? target.index : undefined, status, entry: entry ?? null };
+        let location="";
+        if(target.kind==="ui") location="";
+        if(target.kind==="guide"||target.kind==="guide-item") {
+          const guide=JSON.parse(readFileSync(join(root,"content","guides",`${target.slug}.json`),"utf8")) as {title:string};
+          const headings:Record<string,string>={bring:"What to bring",fees:"Fees",where:"Where to go",time:"How long it takes",rejection:"Why applications get turned back"};
+          location=target.kind==="guide"?`${guide.title}, ${target.field}`:`${guide.title}, ${headings[target.section] ?? target.section}, item ${target.index+1}`;
+        }
+        return { key: target.key, english: target.english, kind: target.kind, slug:"slug" in target ? target.slug : undefined, field: "field" in target ? target.field : undefined, section:"section" in target ? target.section : undefined, index:"index" in target ? target.index : undefined, location, status, entry: entry ?? null };
       });
       return NextResponse.json({ rows });
     }

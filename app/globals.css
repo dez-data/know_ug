@@ -262,6 +262,7 @@ button:focus-visible {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 0.95;
+  overflow-wrap: anywhere;
 }
 
 .footer-notes {
@@ -418,7 +419,7 @@ button:focus-visible {
 }
 
 .hero-copy h1 {
-  font-size: clamp(44px, 10.6vw, 128px);
+  font-size: clamp(44px, 7vw, 72px);
   line-height: 1.04;
   overflow-wrap: anywhere;
 }
@@ -525,10 +526,15 @@ button:focus-visible {
   line-height: 1.3;
 }
 
+.ticket-row-check {
+  display: contents;
+}
+
 .ticket-row-label {
   min-width: 0;
   font-size: 17px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .ticket-row-status {
@@ -537,6 +543,7 @@ button:focus-visible {
   font-weight: 600;
   line-height: 1.35;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .ticket-checkbox {
@@ -1144,7 +1151,7 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 959px) {
+@media (max-width: 1279px) {
   .desktop-nav {
     display: none;
   }
@@ -1223,6 +1230,29 @@ button:focus-visible {
   .language-switcher--menu .language-link[aria-current="true"] {
     border-bottom: 3px solid var(--color-red);
   }
+
+  .guide-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .guide-row-source {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .guide-row-action-main {
+    width: 100%;
+  }
+
+  .guide-row-status-mobile {
+    display: block;
+  }
+
+  .guide-row-status-desktop {
+    display: none;
+  }
 }
 
 @media (max-width: 639px) {
@@ -1255,14 +1285,10 @@ button:focus-visible {
   }
 
   .ticket-row {
-    grid-template-columns: 24px minmax(0, 1fr) max-content;
-  }
-
-  .ticket-row--status-below {
     grid-template-columns: 24px minmax(0, 1fr);
   }
 
-  .ticket-row--status-below .ticket-row-status {
+  .ticket-row .ticket-row-status {
     grid-column: 2;
     text-align: left;
   }

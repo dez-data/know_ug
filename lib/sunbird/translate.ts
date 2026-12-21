@@ -39,7 +39,9 @@ export class SunbirdTranslateError extends Error {
   }
 }
 
-const endpoint = "https://api.sunbird.ai/tasks/translate";
+const endpoint =
+  process.env.SUNBIRD_TRANSLATE_URL ??
+  "https://api.sunbird.ai/tasks/translate";
 const requestTimeoutMs = 30_000;
 const maxAttempts = 3;
 

@@ -15,6 +15,10 @@ export async function studioPost(action: string, data: Record<string, unknown> =
     body:JSON.stringify({ action, ...data }),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.reasons?.join(" ") ?? result.error ?? "Studio action failed.");
+  if (!response.ok) {
+    const error = new Error(result.reasons?.join(" ") ?? result.error ?? "Studio action failed.");
+    if(typeof result.code==="string") Object.assign(error,{code:result.code});
+    throw error;
+  }
   return result as Record<string, unknown>;
 }
