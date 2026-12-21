@@ -1,11 +1,12 @@
 {
   "demo.notice": {
-    "text": "Eky’okugezesa kino si kirambika butongole. Kakasa mu ofiisi.",
+    "text": "Kino ky'akugezesa. Si kirambike mu butongole. Kakasa mu ofiisi.",
     "sourceHash": "f933dd03f0297e474aaf5238722821cbc621f530a3d2acc761624601b00d2311",
-    "status": "reviewed",
     "needsReview": false,
-    "translatedOn": "2026-12-07",
-    "reviewedBy": "AI-assisted Luganda editorial pass"
+    "translatedOn": "2026-12-21",
+    "status": "reviewed",
+    "reviewedBy": "dez-data",
+    "reviewedOn": "2026-12-21"
   },
   "skip": {
     "text": "Buuka okugenda ku birimu",
@@ -107,12 +108,13 @@
     "translatedOn": "2026-12-07"
   },
   "ticket.tag": {
-    "text": "Eky’okugezesa",
+    "text": "Kino ky'akugezesa",
     "sourceHash": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715",
-    "status": "reviewed",
     "needsReview": false,
-    "translatedOn": "2026-12-07",
-    "reviewedBy": "AI-assisted Luganda editorial pass"
+    "translatedOn": "2026-12-21",
+    "status": "reviewed",
+    "reviewedBy": "dez-data",
+    "reviewedOn": "2026-12-21"
   },
   "ticket.title": {
     "text": "National ID",

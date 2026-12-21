@@ -60,18 +60,18 @@ export default function GuideEditorClient({slug,guides,isVerifier,live,draft,met
       <section className="studio-panel"><h2>Live content (read-only)</h2><pre>{JSON.stringify(live,null,2)}</pre></section>
       <section className="studio-panel"><h2>Draft</h2>
         <label>Section <select value={section} onChange={(e)=>setSection(e.target.value)}>{Object.keys(data.sections).map((key)=><option key={key}>{key}</option>)}</select></label>
-        {current.items.map((item,index)=><div key={`${index}:${item}`}><input aria-label={`Item ${index+1} checked`} type="checkbox" checked={Boolean(checks[`${section}:${item}`]?.checked)} onChange={(e)=>setItemCheck(item,e.target.checked)} />
+        {current.items.map((item,index)=><div className="studio-editor-item" key={`${index}:${item}`}><input aria-label={`Item ${index+1} checked`} type="checkbox" checked={Boolean(checks[`${section}:${item}`]?.checked)} onChange={(e)=>setItemCheck(item,e.target.checked)} />
           <input value={item} onChange={(e)=>changeItem(index,e.target.value)} /><button onClick={()=>move(index,-1)} aria-label="Move item up">Up</button><button onClick={()=>move(index,1)} aria-label="Move item down">Down</button>
           <button onClick={()=>update({items:current.items.filter((_,i)=>i!==index)})}>Delete</button></div>)}
         <button onClick={()=>update({items:[...current.items,""]})}>Add item</button>
         <h3>Sources</h3><p>Only official sources on the allowlisted domains may verify a section.</p>
-        {current.sources.map((source,index)=><fieldset key={index}><input aria-label="Source label" value={source.label} onChange={(e)=>{const sources=[...current.sources];sources[index]={...source,label:e.target.value};update({sources});}} />
+        {current.sources.map((source,index)=><fieldset className="studio-source-row" key={index}><input aria-label="Source label" value={source.label} onChange={(e)=>{const sources=[...current.sources];sources[index]={...source,label:e.target.value};update({sources});}} />
           <input aria-label="Source URL" value={source.url} onChange={(e)=>{const sources=[...current.sources];sources[index]={...source,url:e.target.value};update({sources});}} />
           <select value={source.type} onChange={(e)=>{const sources=[...current.sources];sources[index]={...source,type:e.target.value as Source["type"]};update({sources});}}><option value="official">official</option><option value="secondary">secondary</option></select>
           <input aria-label="Accessed" type="date" value={source.accessed} onChange={(e)=>{const sources=[...current.sources];sources[index]={...source,accessed:e.target.value};update({sources});}} />
           <button onClick={()=>update({sources:current.sources.filter((_,i)=>i!==index)})}>Delete source</button></fieldset>)}
         <button onClick={()=>update({sources:[...current.sources,{label:"",url:"",type:"secondary",accessed:""}]})}>Add source</button>
-        <h3>Conflicts</h3>{current.conflicts.map((conflict,index)=><div key={index}><input value={conflict} onChange={(e)=>{const conflicts=[...current.conflicts];conflicts[index]=e.target.value;update({conflicts});}} /><button onClick={()=>update({conflicts:current.conflicts.filter((_,i)=>i!==index)})}>Resolve/remove</button></div>)}
+        <h3>Conflicts</h3>{current.conflicts.map((conflict,index)=><div className="studio-conflict-row" key={index}><input value={conflict} onChange={(e)=>{const conflicts=[...current.conflicts];conflicts[index]=e.target.value;update({conflicts});}} /><button onClick={()=>update({conflicts:current.conflicts.filter((_,i)=>i!==index)})}>Resolve/remove</button></div>)}
         <button onClick={()=>update({conflicts:[...current.conflicts,""]})}>Add conflict</button>
         <label>Notes<textarea value={current.notes} onChange={(e)=>update({notes:e.target.value})}/></label>
       </section>
