@@ -8,10 +8,10 @@
 | A4 | Guide step bar | Done | Guide editor and Studio chrome render and link the workflow step bar. |
 | B1 | Translation status model (machine, edited, reviewed, missing, stale) used across the code | Partial | Shared status/freshness helpers exist, but not every translation surface consistently consumes the complete model. |
 | B2 | Glossary data, panel and warnings | Partial | Glossary data and typed loader/warnings are present; the full Translate panel is not complete. |
-| B3 | Translate screen: scope and language dropdowns, readable labels, filters, search, priority first | Partial | Scope/language/status/search/row workflow foundations exist, but coverage and complete label/priority UX remain incomplete. |
-| B4 | Sunbird batch translation: confirm count, progress, resume, retry | Partial | Sunbird and row progress foundations exist; confirmed batch resume/retry behavior is incomplete. |
-| B5 | Inline editing with placeholder and protected-term checks | Partial | Inline save and protection helpers exist, but complete placeholder/protected-term live editing UX is incomplete. |
-| B6 | Mark reviewed with reviewer permission | Partial | Save/review permission paths exist; complete screen and bulk permission UX remain incomplete. |
+| B3 | Translate screen: scope and language dropdowns, readable labels, filters, search, priority first | Done | R2 Translate screen has URL-backed scope/language controls, labels, status/search/priority controls and guide/UI rows. |
+| B4 | Sunbird batch translation: confirm count, progress, resume, retry | Done | R2 batch runner confirms, reports progress/save-per-string, retains failures, stops auth/rate-limit errors and offers retry/re-run continuation. |
+| B5 | Inline editing with placeholder and protected-term checks | Done | R2 inline translation editing shows live protection warnings and server-side save protection checks block invalid edits/batch output. |
+| B6 | Mark reviewed with reviewer permission | Done | R2 per-row and shown-row review actions enforce the configured handle against language reviewer lists and explain denied permission. |
 | B7 | Page coverage | Not done | No complete Studio coverage view is implemented. |
 | B8 | Language readiness card and switch | Partial | Readiness calculations and controls exist; the complete card/override/detail UX is partial. |
 | B9 | CSV export and import | Partial | CLI export/import groundwork exists; complete Studio CSV workflow is not delivered. |

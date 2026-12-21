@@ -23,6 +23,18 @@ coverage/glossary tabs, and reviewer-handle checks. Glossary targets are
 validated from `content/translations/glossary.json`; `edited` remains
 human-changed, not reviewed.
 
+#### R2 Translate screen core
+
+The Translate screen supports URL-backed interface/guide scope and
+Luganda/Runyankole/Acholi selection, status/search filters and priority
+ordering. Rows show readable locations, English, raw keys, editable
+translations and actions. Sunbird batch requests require confirmation,
+report progress and save each completed string immediately; auth/rate-limit
+stops retain completed work and expose retry/continue actions. Inline edits
+and Sunbird output are checked for placeholders and protected terms.
+Reviewed actions are enabled only for the configured handle when listed for
+the selected language in `content/REVIEWERS.json`.
+
 ### Review
 Review queue lists entries waiting for reviewers in languages assigned to the configured handle.
 

@@ -1,102 +1,144 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import labelsConfig from "@/content/config/ui-key-labels.json";
+import { runTranslationBatch, translationProblems } from "@/lib/studio/translation";
 import { studioPost } from "../studio-client";
 
-type Row = {
-  key:string;
-  english:string;
-  kind:string;
-  slug?:string;
-  field?:string;
-  section?:string;
-  index?:number;
-  status:"missing"|"machine"|"edited"|"reviewed"|"stale";
-  entry:{text:string;sourceHash:string;status:"machine"|"edited"|"reviewed";needsReview:boolean;translatedOn:string;editedBy?:string;editedOn?:string;reviewedBy?:string;reviewedOn?:string}|null;
+type Row={
+ key:string;english:string;kind:string;slug?:string;field?:string;section?:string;index?:number;location?:string;
+ status:"missing"|"machine"|"edited"|"reviewed"|"stale";
+ entry:{text:string;status:"machine"|"edited"|"reviewed";sourceHash:string;needsReview:boolean;translatedOn:string}|null;
 };
 
 const languages=[["lug","Luganda"],["nyn","Runyankole"],["ach","Acholi"]] as const;
 
-export default function TranslatePage() {
-  const [lang,setLang]=useState("lug");
-  const [scope,setScope]=useState("interface");
-  const [status,setStatus]=useState("all");
-  const [priority,setPriority]=useState(false);
-  const [search,setSearch]=useState("");
-  const [rows,setRows]=useState<Row[]>([]);
-  const [draft,setDraft]=useState<Record<string,string>>({});
-  const [error,setError]=useState("");
-  const [tab,setTab]=useState<"translate"|"coverage"|"glossary">("translate");
-  const [handle,setHandle]=useState("");
-  const [progress,setProgress]=useState("");
-  const [guides,setGuides]=useState<Array<{slug:string,title:string}>>([]);
-
-  useEffect(()=>{
-    studioPost("translation-rows",{lang}).then((result)=>setRows((result as {rows:Row[]}).rows)).catch((e)=>setError((e as Error).message));
-  },[lang]);
-  useEffect(()=>{
-    Promise.all(["apply-national-id","apply-passport","prepare-office-visit","read-in-your-language","register-business-name"].map(async slug=>{
-      try { const res=await fetch(`/studio/guides/${slug}`); void res; return {slug,title:slug.replaceAll("-"," ").replace(/^\w/,c=>c.toUpperCase())}; } catch { return {slug,title:slug}; }
-    })).then(setGuides);
-  },[]);
-
-  const filtered=useMemo(()=>rows.filter((row)=>{
-    if(scope==="interface" && row.kind!== "ui") return false;
-    if(scope!=="interface" && row.slug!==scope) return false;
-    if(status!== "all" && status!==row.status) return false;
-    const hay=`${row.key} ${row.english} ${row.entry?.text ?? ""}`.toLocaleLowerCase();
-    return !search || hay.includes(search.toLocaleLowerCase());
-  }),[rows,scope,status,search]);
-
-  async function save(row:Row,mode:"machine"|"edited"|"reviewed"){
-    setError("");
-    try {
-      await studioPost("translation-save",{lang,key:row.key,english:row.english,text:draft[row.key] ?? row.entry?.text ?? "",edited:mode==="edited",reviewed:mode==="reviewed",handle});
-      setRows(await studioPost("translation-rows",{lang}).then((r)=>(r as {rows:Row[]}).rows));
-    }catch(e){setError((e as Error).message);}
-  }
-  async function batchTranslate(){
-    const candidates=filtered.filter((row)=>row.status==="missing"||row.status==="stale");
-    if(!candidates.length){setProgress("No missing or stale rows match.");return;}
-    if(!window.confirm(`Translate ${candidates.length} strings with Sunbird?`)) return;
-    setProgress(`0/${candidates.length}`);
-    for(let i=0;i<candidates.length;i++){
-      const row=candidates[i];
-      try{
-        const result=await studioPost("translate",{lang,text:row.english});
-        await studioPost("translation-save",{lang,key:row.key,english:row.english,text:String(result.text),machine:true,handle});
-        setProgress(`${i+1}/${candidates.length}`);
-      }catch(e){setError(`${(e as Error).message}; completed ${i}/${candidates.length}. Use retry to continue.`);return;}
-    }
-  }
-
-  return <>
-    <h1>Translate</h1>{error&&<p role="alert">{error}</p>}
-    <div className="studio-panel">
-      <label>Scope <select value={scope} onChange={(e)=>setScope(e.target.value)}><option value="interface">Interface text (whole site)</option>{guides.map(g=><option key={g.slug} value={g.slug}>{g.title}</option>)}</select></label>
-      <label>Language <select value={lang} onChange={(e)=>setLang(e.target.value)}>{languages.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Status <select value={status} onChange={(e)=>setStatus(e.target.value)}>{["all","missing","machine","edited","reviewed","stale"].map(v=><option key={v} value={v}>{v}</option>)}</select></label>
-      <label><input type="checkbox" checked={priority} onChange={(e)=>setPriority(e.target.checked)} /> Priority first</label>
-      <label>Search <input value={search} onChange={(e)=>setSearch(e.target.value)} /></label>
-      <label>Handle <input value={handle} onChange={(e)=>setHandle(e.target.value)} /></label>
-      <button onClick={batchTranslate}>Translate with Sunbird</button>{progress&&<p>{progress}</p>}
-    </div>
-    <div><button onClick={()=>setTab("translate")}>Translations</button><button onClick={()=>setTab("coverage")}>Page coverage</button><button onClick={()=>setTab("glossary")}>Glossary</button></div>
-    {tab==="translate"&&<div className="studio-panel" style={{overflowX:"auto"}}>
-      <table><thead><tr><th>Where it appears</th><th>English</th><th>Translation</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-      {filtered.map(row=>{
-        const effective=row.status;
-        return <tr key={row.key}>
-          <td>{row.kind==="ui"? "Interface":"Guide"}<br/><small>{row.key}</small></td>
-          <td>{row.english}</td>
-          <td><textarea value={draft[row.key] ?? row.entry?.text ?? ""} onChange={(e)=>setDraft({...draft,[row.key]:e.target.value})}/></td>
-          <td>{effective}</td>
-          <td><button onClick={()=>save(row,"edited")}>Save edit</button> <button onClick={()=>save(row,"reviewed")}>Mark reviewed</button></td>
-        </tr>;
-      })}
-      </tbody></table>
-    </div>}
-    {tab==="coverage"&&<div className="studio-panel"><p>{filtered.length} rows in scope. Coverage details are populated from this translation row set.</p></div>}
-    {tab==="glossary"&&<div className="studio-panel"><p>Glossary editing is available in <code>content/translations/glossary.json</code>.</p></div>}
-  </>;
+function keyLabel(key:string){
+  const raw=key.startsWith("ui:")?key.slice(3):key;
+  const prefix=raw.split(".")[0];
+  const labels=labelsConfig as unknown as Record<string,string>;
+  const readable=(labels[prefix] ?? "Other");
+  const rest=raw.includes(".")?raw.slice(raw.indexOf(".")+1):raw;
+  const words=rest.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[._-]+/g," ").trim();
+  return {label:readable,rest:words};
 }
+
+function Highlight({text}:{text:string}) {
+  const parts=text.split(/(\{[^{}]+\}|NIRA|URSB|National ID|Crane|Know Uganda)/g);
+  return <>{parts.map((part,index)=>(/^\{[^{}]+\}$/.test(part)||/^(NIRA|URSB|National ID|Crane|Know Uganda)$/.test(part))?<mark key={index}>{part}</mark>:part)}</>;
+}
+
+export default function TranslatePage(){
+ const [lang,setLang]=useState<"lug"|"nyn"|"ach">(()=>{
+   if(typeof window==="undefined") return "lug";
+   const value=new URLSearchParams(window.location.search).get("lang");
+   return value==="nyn"||value==="ach"||value==="lug"?value:"lug";
+ });
+ const [scope,setScope]=useState(()=>{
+   if(typeof window==="undefined") return "interface";
+   return new URLSearchParams(window.location.search).get("guide") ?? "interface";
+ });
+ const [status,setStatus]=useState("all");
+ const [priority,setPriority]=useState(false);
+ const [search,setSearch]=useState("");
+ const [rows,setRows]=useState<Row[]>([]);
+ const [draft,setDraft]=useState<Record<string,string>>({});
+ const [error,setError]=useState("");
+ const [progress,setProgress]=useState("");
+ const [failures,setFailures]=useState<Array<{key:string;reason:string}>>([]);
+ const [guides,setGuides]=useState<Array<{slug:string,title:string}>>([]);
+ const [handle,setHandle]=useState("");
+ const [reviewers,setReviewers]=useState<Record<string,string[]>>({});
+
+ useEffect(()=>{
+   const params=new URLSearchParams(window.location.search);
+   params.set("lang",lang);params.set("guide",scope);
+   window.history.replaceState(null,"",`${window.location.pathname}?${params.toString()}`);
+ },[lang,scope]);
+
+ useEffect(()=>{
+   studioPost("translation-rows",{lang}).then((r)=>setRows((r as {rows:Row[]}).rows)).catch((e)=>setError((e as Error).message));
+   studioPost("guides-list").then((r)=>setGuides((r as {guides:Array<{slug:string,title:string}>}).guides)).catch(()=>{});
+   studioPost("studio-config").then((r)=>{const config=r as {handle:string;reviewers:Record<string,string[]>};setHandle(config.handle);setReviewers(config.reviewers);}).catch(()=>{});
+ },[lang]);
+
+ const priorityGroups=(labelsConfig as {priority:string[]}).priority;
+ const filtered=useMemo(()=>{
+   let result=rows.filter(row=>{
+     if(scope==="interface" ? row.kind!=="ui" : row.kind==="ui"||row.slug!==scope) return false;
+     if(status!=="all"&&row.status!==status) return false;
+     const hay=`${row.key} ${row.location??""} ${row.english} ${row.entry?.text??""}`.toLocaleLowerCase();
+     return !search||hay.includes(search.toLocaleLowerCase());
+   });
+   if(priority){
+     const rank=(row:Row)=>{const prefix=row.key.startsWith("ui:")?row.key.slice(3).split(".")[0]:"";const i=priorityGroups.indexOf(prefix);return i<0?priorityGroups.length:i};
+     result=[...result].sort((a,b)=>rank(a)-rank(b)||a.key.localeCompare(b.key));
+   }
+   return result;
+ },[rows,scope,status,search,priority,priorityGroups]);
+
+ const candidates=filtered.filter(row=>row.status==="missing"||row.status==="stale");
+ const canReview=Boolean(handle&&reviewers[lang]?.includes(handle));
+
+ async function reload(){setRows((await studioPost("translation-rows",{lang}) as {rows:Row[]}).rows);}
+ async function save(row:Row,mode:"edited"|"reviewed"){
+   setError("");
+   try{await studioPost("translation-save",{lang,key:row.key,english:row.english,text:draft[row.key]??row.entry?.text??"",edited:mode==="edited",reviewed:mode==="reviewed"});await reload();}
+   catch(e){setError((e as Error).message);}
+ }
+ async function batch(rowsToRun= candidates){
+   if(!rowsToRun.length){setProgress("No missing or stale rows match.");return;}
+   setError("");setFailures([]);setProgress(`0/${rowsToRun.length}`);
+   const result=await runTranslationBatch(rowsToRun,
+     async text=>String((await studioPost("translate",{lang,text}) as {text:string}).text),
+     async (row,text)=>{await studioPost("translation-save",{lang,key:row.key,english:row.english,text,machine:true});},
+     (done,total)=>setProgress(`${done}/${total}`));
+   setFailures(result.failed);
+   if(result.stopped){setError(`${result.stopped==="auth"?"Authentication":"Rate limit"} stopped the batch after ${result.completed.length} saved strings.`);}
+   else setProgress(result.completed.length===rowsToRun.length?`Complete: ${rowsToRun.length}/${rowsToRun.length}`:`${result.completed.length}/${rowsToRun.length} completed; ${result.failed.length} failed`);
+   await reload();
+ }
+ async function retranslate(row:Row){await batch([row]);}
+ async function reviewShown(){
+   if(!canReview){setError(`${handle||"(unset handle)"} is not listed as a reviewer for ${lang}.`);return;}
+   setError("");
+   try {
+     for(const row of filtered) {
+       await studioPost("translation-save",{lang,key:row.key,english:row.english,text:draft[row.key]??row.entry?.text??"",reviewed:true});
+     }
+     await reload();
+   } catch(e) {
+     setError((e as Error).message);
+   }
+ }
+
+ return (<><h1>Translate</h1>
+ {error&&<p role="alert">{error}</p>}
+ <div className="studio-panel">
+  <label>Scope <select value={scope} onChange={e=>setScope(e.target.value)}><option value="interface">Interface text (whole site)</option>{guides.map(g=><option key={g.slug} value={g.slug}>{g.title}</option>)}</select></label>
+  <label>Language <select value={lang} onChange={e=>setLang(e.target.value as typeof lang)}>{languages.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+  <label>Status <select value={status} onChange={e=>setStatus(e.target.value)}>{["all","missing","stale","machine","edited","reviewed"].map(v=><option key={v} value={v}>{v}</option>)}</select></label>
+  <label><input type="checkbox" checked={priority} onChange={e=>setPriority(e.target.checked)} /> Priority first</label>
+  <label>Search <input value={search} onChange={e=>setSearch(e.target.value)} /></label>
+  <button disabled={!candidates.length} onClick={()=>{if(window.confirm(`Translate ${candidates.length} strings with Sunbird?`))void batch();}}>Translate with Sunbird</button>
+  {progress&&<p aria-live="polite">{progress}</p>}
+ </div>
+ <div className="studio-panel" style={{overflowX:"auto"}}>
+  <p>{canReview?"Reviewer permission: enabled.":`Mark reviewed unavailable: ${handle||"(unset handle)"} is not listed as a reviewer for ${lang}.`}</p>
+  <button disabled={!canReview||!filtered.length} onClick={()=>void reviewShown()}>Mark all shown as reviewed</button>
+  {failures.length>0&&<div role="alert"><strong>Failed strings</strong>{failures.map(f=><p key={f.key}>{f.key}: {f.reason}</p>)}<button onClick={()=>void batch(rows.filter(r=>failures.some(f=>f.key===r.key)))}>Retry failed</button></div>}
+  <table><thead><tr><th>Where it appears</th><th>English</th><th>Translation (editable)</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {filtered.map(row=>{
+   const text=draft[row.key]??row.entry?.text??"";
+   const problems=text ? translationProblems(row.english,text) : [];
+   const where=keyLabel(row.key);
+   const fallbackLocation=where.rest?`${where.label} — ${where.rest}`:where.label;
+   return <tr key={row.key}><td>{row.location??fallbackLocation}<br/><small style={{color:"#666",userSelect:"all"}}>{row.key}</small></td>
+    <td><Highlight text={row.english}/></td>
+    <td><textarea aria-label={`Translation for ${row.key}`} value={text} onChange={e=>setDraft({...draft,[row.key]:e.target.value})}/>{problems.length>0&&<small role="alert">{problems.join(" ")}</small>}</td>
+    <td>{row.status}</td>
+    <td><button onClick={()=>void save(row,"edited")}>Save edit</button><button onClick={()=>void save(row,"reviewed")} disabled={!canReview}>Mark reviewed</button><button onClick={()=>void retranslate(row)}>Retranslate</button></td></tr>;
+  })}</tbody></table>
+ </div></>);
+}
+
