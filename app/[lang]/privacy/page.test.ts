@@ -12,7 +12,7 @@ describe("static privacy page", () => {
 
     expect(markup).toContain("<h1>Privacy</h1>");
     expect(markup).toContain(
-      "know_uganda does not ask for your name or any personal details, and does not use advertising cookies.",
+      "Know Uganda does not ask for your name or any personal details, and does not use advertising cookies.",
     );
     expect(markup).toContain(
       "Crane does not save your questions or its answers.",

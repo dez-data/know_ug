@@ -32,7 +32,7 @@ export default function GuideEditorClient({slug,guides,isVerifier,live,draft,met
   async function uploadImport(file?:File) { if(file) setImportText(await file.text()); }
   function changeItem(index:number,text:string){const old=current.items[index];if(old!==text)void studioPost("set-check",{section,text:old,checked:false});const items=[...current.items];items[index]=text;update({items});}
   function move(index:number,direction:-1|1){const items=[...current.items];const next=index+direction;if(next<0||next>=items.length)return;[items[index],items[next]]=[items[next],items[index]];update({items});}
-  return <><h1>Guide editor: {slug}</h1><label>Guide <select value={slug} onChange={(e)=>router.push(`/studio/guides/${e.target.value}?guide=${e.target.value}`)}>{guides.map((guide)=><option key={guide} value={guide}>{guide}</option>)}</select></label>{error&&<p role="alert">{error}</p>}
+  return <><h1>Guide editor: {slug}</h1><label>Current editor <select value={slug} onChange={(e)=>router.push(`/studio/guides/${e.target.value}?guide=${e.target.value}`)}>{guides.map((guide)=><option key={guide} value={guide}>{guide}</option>)}</select></label>{error&&<p role="alert">{error}</p>}
     <details className="studio-panel"><summary>Import draft into this guide</summary>
       <label>Import JSON file<input type="file" accept=".json,application/json" onChange={(e)=>void uploadImport(e.target.files?.[0])}/></label>
       <label>Paste JSON<textarea value={importText} onChange={(e)=>setImportText(e.target.value)} /></label>

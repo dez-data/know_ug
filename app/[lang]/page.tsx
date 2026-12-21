@@ -18,7 +18,7 @@ export async function generateMetadata({
 }: HomePageProps): Promise<Metadata> {
   const { lang } = await params;
   return getLocalizedMetadata(lang, "/", {
-    title: "know_uganda",
+    title: "Know Uganda",
     description: t(lang, "hero.intro"),
   });
 }

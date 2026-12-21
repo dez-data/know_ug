@@ -1,17 +1,37 @@
-import { Archivo, Atkinson_Hyperlegible_Next } from "next/font/google";
+import localFont from "next/font/local";
 
-export const archivoFont = Archivo({
+export const archivoFont = localFont({
+  src: [
+    {
+      path: "../app/fonts/archivo-latin-variable.woff2",
+      style: "normal",
+      weight: "100 900",
+    },
+    {
+      path: "../app/fonts/archivo-latin-ext-variable.woff2",
+      style: "normal",
+      weight: "100 900",
+    },
+  ],
   display: "swap",
-  subsets: ["latin"],
   variable: "--font-archivo",
-  weight: "variable",
 });
 
-export const atkinsonFont = Atkinson_Hyperlegible_Next({
+export const atkinsonFont = localFont({
+  src: [
+    {
+      path: "../app/fonts/atkinson-hyperlegible-next-latin-variable.woff2",
+      style: "normal",
+      weight: "200 800",
+    },
+    {
+      path: "../app/fonts/atkinson-hyperlegible-next-latin-ext-variable.woff2",
+      style: "normal",
+      weight: "200 800",
+    },
+  ],
   adjustFontFallback: false,
   display: "swap",
   fallback: ["system-ui", "Arial", "sans-serif"],
-  subsets: ["latin"],
   variable: "--font-atkinson",
-  weight: ["400", "700"],
 });

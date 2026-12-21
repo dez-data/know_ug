@@ -3,7 +3,7 @@ export const protectedTerms = [
   "URSB",
   "National ID",
   "Crane",
-  "know_uganda",
+  "Know Uganda",
 ] as const;
 
 const placeholderPattern = /\{[^{}]+\}/g;
@@ -12,7 +12,7 @@ const datePattern =
 const currencyAmountPattern =
   /(?:\b(?:UGX|USh|USH|USD|EUR|GBP|Shs?\.?)\s*|[$£€₦]\s*)\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*\b(?:UGX|USh|USH|USD|EUR|GBP|Shs?\.?)\b/gi;
 const numberPattern = /\d+/g;
-const protectedTermPattern = /\b(?:NIRA|URSB|National ID|Crane)\b|know_uganda/g;
+const protectedTermPattern = /\b(?:NIRA|URSB|National ID|Crane|Know Uganda)\b/g;
 
 function matches(pattern: RegExp, text: string): string[] {
   return Array.from(text.matchAll(new RegExp(pattern.source, pattern.flags))).map(

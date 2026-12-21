@@ -139,10 +139,10 @@ export function Nav({ lang, copy }: { lang: Language; copy: SiteStrings }) {
             className="brand"
             href={localizedHref(lang, "/")}
             onClick={closeMenu}
-            aria-label="know_uganda"
+            aria-label="Know Uganda"
           >
             <span className="brand-mark">k</span>
-            <span className="brand-wordmark">know_uganda</span>
+            <span className="brand-wordmark">Know Uganda</span>
           </Link>
 
           <div className="desktop-nav">
@@ -233,7 +233,7 @@ export function Footer({ copy }: { copy: SiteStrings }) {
         </div>
         <div className="footer-divider" />
         <div className="footer-bottom">
-          <span className="footer-wordmark">know_uganda</span>
+          <span className="footer-wordmark">Know Uganda</span>
           <div className="footer-bottom-links">
             <Link
               className="footer-privacy-link"

@@ -38,7 +38,7 @@ export async function generateMetadata({
   if (!isLanguage(lang)) {
     return {};
   }
-  return getLocalizedMetadata(lang, "/", { title: "know_uganda" });
+  return getLocalizedMetadata(lang, "/", { title: "Know Uganda" });
 }
 
 export default async function RootLayout({ children, params }: RootLayoutProps) {

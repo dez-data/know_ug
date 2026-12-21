@@ -6,5 +6,9 @@ node_modules/
 *.tsbuildinfo
 .studio/
 content/kb/
+test-results/
+playwright-report/
+.design-check/
+coverage/
 app/studio/
 app/api/studio/

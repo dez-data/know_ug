@@ -12,6 +12,8 @@
     "predev": "npm run build:kb",
     "build": "tsx scripts/build-production.ts",
     "studio:prepare": "tsx scripts/prepare-studio.ts",
+    "check:all": "tsx scripts/check-all.ts",
+    "check:fast": "tsx scripts/check-fast.ts",
     "studio:remove": "tsx scripts/remove-studio.ts",
     "studio:walkthrough": "tsx scripts/studio-walkthrough.ts",
     "start": "next start",

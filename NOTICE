@@ -1,8 +1,8 @@
-know_uganda uses the following font families through next/font:
+Know Uganda uses the following font families through next/font/local:
 
 - Archivo, Copyright 2020 The Archivo Project Authors. SIL Open Font License 1.1. See licenses/Archivo-OFL.txt.
 - Atkinson Hyperlegible Next, Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors. SIL Open Font License 1.1. See licenses/Atkinson-Hyperlegible-Next-OFL.txt.
 
 Font source records:
-- https://github.com/google/fonts/tree/main/ofl/archivo
-- https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext
+- https://fontsource.org/fonts/archivo
+- https://fontsource.org/fonts/atkinson-hyperlegible-next

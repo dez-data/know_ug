@@ -1,4 +1,5 @@
 import "./studio.css";
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { studioAccessEnabled } from "@/lib/studio/access";
 import { notFound } from "next/navigation";
@@ -7,6 +8,10 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import StudioChrome from "./StudioChrome";
 import { listChanges } from "@/lib/studio/changes";
+
+export const metadata: Metadata = {
+  title: "Know Uganda Studio",
+};
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
   const h = await headers();
@@ -57,7 +62,6 @@ export default async function StudioLayout({ children }: { children: React.React
     return [slug,{...base,reviewCount,publish:changedGuideSlugs.includes(slug)?"Changed and not published":"Not changed"}];
   })) as Record<string,{draftItemCount:number;checkedCount:number;verifiedSections:number;reviewCount:number;publish:string;translations:Record<string,{fresh:number;machine:number;edited:number;reviewed:number;missing:number;stale:number}>}>;
   return <html lang="en">
-    <head><title>know_uganda Studio</title></head>
     <body>
       <div className="studio-shell">
         <StudioChrome guides={guides} workflow={workflowWithReview} checksLast={checksLast} />
