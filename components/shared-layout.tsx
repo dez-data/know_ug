@@ -32,9 +32,12 @@ export function SkipLink({ copy }: { copy: Pick<SiteStrings, "skip"> }) {
 
 export function DemoBar({
   copy,
+  show,
 }: {
   copy: Pick<SiteStrings, "demoNotice">;
+  show: boolean;
 }) {
+  if (!show) return null;
   return <div className="demo-bar">{copy.demoNotice}</div>;
 }
 
@@ -216,7 +219,15 @@ export function Nav({ lang, copy }: { lang: Language; copy: SiteStrings }) {
   );
 }
 
-export function Footer({ copy }: { copy: SiteStrings }) {
+export function Footer({
+  copy,
+  showDemoNotice,
+  aiNotice,
+}: {
+  copy: SiteStrings;
+  showDemoNotice: boolean;
+  aiNotice: boolean;
+}) {
   const { language } = useLanguage();
 
   return (
@@ -226,9 +237,8 @@ export function Footer({ copy }: { copy: SiteStrings }) {
         <div className="footer-top">
           <p className="footer-slogan">{copy.footerSlogan}</p>
           <div className="footer-notes">
-            <p>{copy.footerDisclaimer}</p>
-            <p>{copy.demoNotice}</p>
-            <p>{copy.aiTranslated}</p>
+            <p>{showDemoNotice ? copy.demoNotice : copy.footerDisclaimer}</p>
+            {aiNotice && <p>{copy.aiTranslated}</p>}
           </div>
         </div>
         <div className="footer-divider" />

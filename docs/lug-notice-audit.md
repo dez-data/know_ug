@@ -1,53 +1,81 @@
 # Luganda notice audit
 
-This audit describes two notices that can appear when a visitor views Luganda
-content.
+Audit date: 2026-12-21. No Luganda content or Sunbird services were changed.
 
-## 1. Page/guide translation fallback notice
+## Method
 
-The top translation notice is intended to tell a Luganda visitor when localized
-content is incomplete or unavailable and the page is showing English instead.
-The current UI copy is:
+UI entries are fresh when their `sourceHash` matches the current English source.
+Status is from `content/translations/lug/ui.json` and guide metadata files.
+"Missing" means no entry; "stale" means the source hash differs. Protected-only
+text (for example NIRA, URSB and "National ID") is not translatable and must not
+trigger a notice. Machine and edited entries trigger the AI notice unless a
+visible translatable string is missing or stale, in which case the missing/stale
+notice takes priority.
 
-- `This guide isn’t translated yet. Showing the English version.` for English
-  fallback.
-- A machine-translation notice for machine-only translations.
+## Route audit
 
-This notice should disappear once the applicable full page or guide is
-translated for Luganda. In particular, a guide fallback notice should not
-remain after all required guide content for that guide is available in Luganda
-and can be served without falling back to English.
+The following are the strings observed to trigger the notices or be deliberately
+excluded on the real Luganda routes.
 
-Translation-only notice behavior must follow the site's translation readiness
-and freshness rules. Edited text is not reviewed, stale text is not served, and
-missing or stale Luganda text must not be presented as complete localized
-content. The notice may remain while English fallback or machine-only content
-is actually being used.
+### `/lug`
 
-## 2. Guide verification notice
+| Key | Condition/status |
+|---|---|
+| `hero.intro`, `hero.cta.guides`, `ticket.bar`, `ticket.footer`, `six.bring`, `six.where`, `six.rejection`, `six.source`, `six.bring.desc`, `six.where.desc`, `six.time.desc`, `six.rejection.desc`, `six.source.desc`, `guides.heading`, `guide.readTime`, `covers.heading`, `covers.copy`, `language.copy` | Machine, fresh; contributes to AI notice |
+| `ticket.value.see` | Missing; if visible for a verified ticket row, contributes to missing notice |
+| `nav.guides`, `nav.covers` | Machine, fresh; shared navigation can contribute to AI notice |
+| `footer.disclaimer`, `footer.privacy` | Missing; shared footer text contributes to missing/stale notice |
 
-A second dark/black notice can appear near the top of a guide when the guide or
-some of its sections are not verified. This is separate from the translation
-fallback notice:
+Protected-only: `ticket.title` ("National ID"), shared brand names and agency names
+such as NIRA/URSB. They are copied unchanged and do not trigger fallback.
 
-- unverified guides show the unverified guide notice;
-- partly verified guides show the partial verification notice;
-- fully verified guides should not show this notice.
+### `/lug/guides`
 
-Once the guide has been verified, this black guide notice should disappear.
-Verification status must not be inferred from translation status: a guide can
-be translated and still need verification, or be verified and still need
-fresh/reviewed translations.
+| Key | Condition/status |
+|---|---|
+| `guides.index.title`, `guides.index.intro.allUnverified`, `status.unverified`, `status.partial`, `guide.readTime`, guide index status/metadata strings | Machine, fresh; contributes to AI notice |
+| `guide.report.label`, `guide.report.help` | Missing where rendered; contributes to missing notice |
 
-## Expected transitions
+Guide metadata includes translated machine values and should be counted by
+visible guide rows. `apply-national-id.title` is stale and triggers missing/stale
+priority for that row.
 
-| State | Translation fallback notice | Guide verification notice |
-|---|---|---|
-| Luganda missing/unavailable; English shown | Shown | As applicable |
-| Luganda machine-only translation | Machine-translation notice may be shown | As applicable |
-| Luganda complete and reviewed, guide unverified | Hidden | Shown |
-| Luganda complete and reviewed, guide verified | Hidden | Hidden |
+### Listed guide pages
 
-This document is an audit and expected-behavior record, not a replacement for
-the public copy. Exact strings should continue to come from the project's UI
-copy sources.
+Common guide-page keys with machine/fresh statuses include
+`status.unverified`, `status.partial`, `guide.prev`, `guide.next`, `guide.all`,
+`guide.unverified.title`, `guide.unverified.body`, `guide.unverified.prep`,
+`guide.partial.title`, `guide.partial.body`, and the six section headings.
+
+Guide metadata audit:
+
+| Guide | Trigger/status |
+|---|---|
+| `/lug/guides/apply-national-id` | `title`: stale machine; summary/category machine/fresh; agency protected/reviewed |
+| `/lug/guides/apply-passport` | title reviewed/fresh; summary/category machine/fresh; agency protected/reviewed |
+| `/lug/guides/register-business-name` | title reviewed/fresh; summary/category machine/fresh; agency protected/reviewed |
+| `/lug/guides/prepare-office-visit` | title/summary/category machine/fresh; agency protected/reviewed |
+| `/lug/guides/read-in-your-language` | title/summary/category machine/fresh; agency protected/reviewed |
+
+### `/lug/privacy`
+
+| Key | Condition/status |
+|---|---|
+| `privacy.title`, `privacy.p1`, `privacy.p2`, `privacy.p3`, `footer.disclaimer`, `footer.privacy` | Missing |
+
+These missing strings take priority over AI and show the not-translated notice.
+Protected-only brand and policy names, where copied unchanged, do not count.
+
+### Luganda 404
+
+| Key | Condition/status |
+|---|---|
+| `notfound.title`, `notfound.body` | Fresh reviewed |
+| `notfound.action` | Machine, fresh; contributes to AI notice |
+
+No stale or missing UI entry was found for the 404's three visible strings.
+
+## No stale UI entries
+
+The Luganda UI file has no stale UI entries at audit time; missing entries are
+listed above. The National ID guide title is stale in its guide metadata file.

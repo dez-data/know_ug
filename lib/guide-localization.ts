@@ -9,6 +9,8 @@ import type { Guide } from "@/lib/guides";
 import { guideSectionKeys } from "@/lib/guide-sections";
 import type { TranslationEntry } from "@/lib/translation/types";
 import { sourceHash } from "@/lib/translation/hash";
+import { getUntranslatedAllowed } from "@/lib/config-loaders";
+import { isTranslatableString } from "@/lib/translation-notices";
 
 type GuideTextField = "title" | "summary" | "agency" | "category";
 type LocalizationOptions = {
@@ -48,18 +50,24 @@ function resolveField(
   if (language === "en") {
     return source;
   }
-  const entry = parseEntry(value, key);
-  if (
-    !entry ||
-    entry.status === "edited" ||
-    entry.needsReview ||
-    entry.sourceHash !== sourceHash(source)
-  ) {
-    report.fellBackToEnglish = true;
+  if (!isTranslatableString(key, source, getUntranslatedAllowed())) {
     return source;
   }
-  if (entry.status === "machine") {
+  const entry = parseEntry(value, key);
+  if (!entry) {
+    report.fellBackToEnglish = true;
+    report.missingKeys.push(key);
+    return source;
+  }
+  if (entry.sourceHash !== sourceHash(source)) {
+    report.fellBackToEnglish = true;
+    report.staleKeys.push(key);
+    return source;
+  }
+  if (entry.status === "machine" || entry.status === "edited") {
     report.hasMachineOnly = true;
+    if (entry.status === "machine") report.machineKeys.push(key);
+    if (entry.status === "edited") report.editedKeys.push(key);
   }
   return entry.text;
 }

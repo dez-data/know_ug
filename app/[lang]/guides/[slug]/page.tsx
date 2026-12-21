@@ -250,7 +250,11 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
           <div className="guide-detail-list">
             {guideSectionKeys.map((sectionKey) => (
-              <section className="guide-detail-row" key={sectionKey}>
+              <section
+                className="guide-detail-row"
+                id={sectionKey}
+                key={sectionKey}
+              >
                 <h2>{sectionHeadings[sectionKey]}</h2>
                 <div>
                   <GuideSectionContent
@@ -261,7 +265,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
                 </div>
               </section>
             ))}
-            <section className="guide-detail-row guide-detail-sources">
+            <section
+              className="guide-detail-row guide-detail-sources"
+              id="source"
+            >
               <h2>{sixSource}</h2>
               <div>
                 <GuideSources

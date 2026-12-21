@@ -1,11 +1,14 @@
 import "server-only";
 
-import { createTranslationScope } from "@/lib/i18n";
+import { createTranslationScope, type TranslationScope } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import type { SiteStrings } from "@/lib/site-strings";
 
-export function getSiteStrings(language: Language): SiteStrings {
-  const { t } = createTranslationScope(language);
+export function getSiteStrings(
+  language: Language,
+  scope: TranslationScope = createTranslationScope(language),
+): SiteStrings {
+  const { t } = scope;
   return {
     skip: t("skip"),
     demoNotice: t("demo.notice"),

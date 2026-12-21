@@ -7,11 +7,17 @@ import type { TranslationEntry } from "@/lib/translation/types";
 import type { Language } from "@/lib/languages";
 import { formatTemplate } from "@/lib/format-template";
 import { sourceHash } from "@/lib/translation/hash";
+import { getUntranslatedAllowed } from "@/lib/config-loaders";
+import { isTranslatableString } from "@/lib/translation-notices";
 
 export type TranslationKey = keyof typeof english;
 export type TranslationReport = {
   fellBackToEnglish: boolean;
   hasMachineOnly: boolean;
+  missingKeys: string[];
+  staleKeys: string[];
+  machineKeys: string[];
+  editedKeys: string[];
 };
 
 export type TranslationScope = {
@@ -21,20 +27,6 @@ export type TranslationScope = {
   ) => string;
   report: TranslationReport;
 };
-
-const sharedKeys: TranslationKey[] = [
-  "demo.notice",
-  "skip",
-  "nav.guides",
-  "nav.covers",
-  "nav.ask",
-  "nav.menu.open",
-  "nav.menu.close",
-  "lang.group",
-  "lang.changed",
-  "footer.slogan",
-  "ai.translated",
-];
 
 const uiTranslationCache = new Map<
   Language,
@@ -105,7 +97,14 @@ function parseUiTranslations(
 }
 
 export function createTranslationReport(): TranslationReport {
-  return { fellBackToEnglish: false, hasMachineOnly: false };
+  return {
+    fellBackToEnglish: false,
+    hasMachineOnly: false,
+    missingKeys: [],
+    staleKeys: [],
+    machineKeys: [],
+    editedKeys: [],
+  };
 }
 
 export function t(
@@ -118,22 +117,43 @@ export function t(
   if (language === "en") {
     return formatTemplate(source, vars);
   }
+  if (
+    !isTranslatableString(key, source, getUntranslatedAllowed())
+  ) {
+    return formatTemplate(source, vars);
+  }
 
   const entry = parseUiTranslations(language)[key];
+  if (!entry) {
+    if (report) {
+      report.fellBackToEnglish = true;
+      report.missingKeys.push(key);
+    }
+    return formatTemplate(source, vars);
+  }
+  if (entry.sourceHash !== sourceHash(source)) {
+    if (report) {
+      report.fellBackToEnglish = true;
+      report.staleKeys.push(key);
+    }
+    return formatTemplate(source, vars);
+  }
   if (
-    !entry ||
-    entry.status === "edited" ||
-    entry.needsReview ||
-    entry.sourceHash !== sourceHash(source)
+    entry.status !== "machine" &&
+    entry.status !== "edited" &&
+    entry.status !== "reviewed"
   ) {
     if (report) {
       report.fellBackToEnglish = true;
+      report.missingKeys.push(key);
     }
     return formatTemplate(source, vars);
   }
 
-  if (entry.status === "machine" && report) {
+  if ((entry.status === "machine" || entry.status === "edited") && report) {
     report.hasMachineOnly = true;
+    if (entry.status === "machine") report.machineKeys.push(key);
+    if (entry.status === "edited") report.editedKeys.push(key);
   }
 
   return formatTemplate(entry.text, vars);
@@ -144,11 +164,7 @@ export function createTranslationScope(
   keys: TranslationKey[] = [],
 ): TranslationScope {
   const report = createTranslationReport();
-  const uniqueKeys = new Set([...sharedKeys, ...keys]);
-
-  for (const key of uniqueKeys) {
-    t(language, key, {}, report);
-  }
+  void keys;
 
   return {
     t: (key, vars = {}) => t(language, key, vars, report),

@@ -11,6 +11,8 @@ import {
   type Language,
 } from "@/lib/languages";
 import { getSiteStrings } from "@/lib/site-copy";
+import { getSiteStatus } from "@/lib/site-status";
+import { createTranslationScope } from "@/lib/i18n";
 import "../globals.css";
 import "../crane.css";
 
@@ -47,7 +49,16 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
     notFound();
   }
   const lang: Language = routeLanguage;
-  const copy = getSiteStrings(lang);
+  const translationScope = createTranslationScope(lang);
+  const copy = getSiteStrings(lang, translationScope);
+  const sharedAiNotice =
+    lang !== "en" &&
+    translationScope.report.hasMachineOnly &&
+    translationScope.report.missingKeys.length === 0 &&
+    translationScope.report.staleKeys.length === 0;
+  const showDemoBar =
+    process.env.NEXT_PUBLIC_DEMO_BAR !== "false" &&
+    !getSiteStatus().anyVerifiedContent;
 
   return (
     <html
@@ -61,10 +72,14 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
           notFound={copy.notFound}
         >
           <SkipLink copy={copy} />
-          <DemoBar copy={copy} />
+          <DemoBar copy={copy} show={showDemoBar} />
           <Nav lang={lang} copy={copy} />
           <main id="main">{children}</main>
-          <Footer copy={copy} />
+          <Footer
+            aiNotice={sharedAiNotice}
+            copy={copy}
+            showDemoNotice={showDemoBar}
+          />
         </LanguageProvider>
       </body>
     </html>

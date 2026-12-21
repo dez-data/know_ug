@@ -15,7 +15,10 @@ export function TranslationNotice({
     return null;
   }
 
-  const messageKey = report.fellBackToEnglish
+  const messageKey =
+    report.missingKeys.length > 0 ||
+    report.staleKeys.length > 0 ||
+    report.fellBackToEnglish
     ? "translation.missing"
     : "ai.translated";
 

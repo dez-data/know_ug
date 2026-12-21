@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllGuides } from "@/lib/guides";
+import { getAllGuides, getGuide } from "@/lib/guides";
 import { CoverRow, GuideRow, Button } from "@/components/home-components";
 import { LanguageTiles } from "@/components/language-tiles";
 import { Ticket, type TicketCopy } from "@/components/ticket";
@@ -8,6 +8,9 @@ import type { Language } from "@/lib/languages";
 import { createTranslationScope, t } from "@/lib/i18n";
 import { localizeGuide } from "@/lib/guide-localization";
 import { TranslationNotice } from "@/components/translation-notice";
+import { getSiteConfig } from "@/lib/config-loaders";
+import { getTicketData } from "@/lib/ticket-data";
+import { formatDate } from "@/lib/format-date";
 
 type HomePageProps = {
   params: Promise<{ lang: Language }>;
@@ -36,13 +39,35 @@ export default async function HomePage({ params }: HomePageProps) {
     guide,
     readTime: translate("guide.readTime", { n: guide.readMinutes }),
   }));
+  const configuredGuide = getSiteConfig().ticketGuide;
+  const ticketGuide = getGuide(configuredGuide);
+  if (!ticketGuide) {
+    console.warn(
+      `Site config ticketGuide "${configuredGuide}" does not name a listed guide; falling back to the sample ticket.`,
+    );
+  }
+  const ticketDataGuide =
+    ticketGuide && getAllGuides().some((guide) => guide.slug === ticketGuide.slug)
+      ? ticketGuide
+      : undefined;
+  const ticketData = getTicketData(ticketDataGuide);
+  const ticketTag =
+    ticketData.tag === "verified"
+      ? translate("status.verified", {
+          date: ticketData.lastVerified
+            ? formatDate(ticketData.lastVerified)
+            : "",
+        })
+      : ticketData.tag === "partial"
+        ? translate("status.partial")
+        : translate("ticket.tag");
   const ticketCopy: TicketCopy = {
     legend: translate("ticket.legend"),
     bar: translate("ticket.bar"),
-    tag: translate("ticket.tag"),
-    title: translate("ticket.title"),
+    title: ticketDataGuide?.title ?? translate("ticket.title"),
     footer: translate("ticket.footer"),
     statusConfirm: translate("status.confirm"),
+    seeGuide: translate("ticket.value.see"),
     rowLabels: {
       bring: translate("six.bring"),
       fees: translate("six.fees"),
@@ -76,7 +101,13 @@ export default async function HomePage({ params }: HomePageProps) {
               </Button>
             </div>
           </div>
-          <Ticket copy={ticketCopy} />
+          <Ticket
+            copy={ticketCopy}
+            data={ticketData}
+            guideSlug={ticketDataGuide?.slug ?? "apply-national-id"}
+            lang={lang}
+            tag={ticketTag}
+          />
         </div>
       </section>
 
