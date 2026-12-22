@@ -23,6 +23,21 @@ coverage/glossary tabs, and reviewer-handle checks. Glossary targets are
 validated from `content/translations/glossary.json`; `edited` remains
 human-changed, not reviewed.
 
+#### R3 Translate screen tools
+
+The Translate screen adds a Glossary panel, Page coverage tab, Language
+readiness card and scope/language CSV actions. Glossary terms are highlighted
+in English rows and filled targets emit non-blocking warnings when absent
+from a translation. Page coverage uses the site's translation-status/notice
+tracking and links missing or stale strings to their table rows. The readiness
+card counts all interface strings and verified guide strings; only a configured
+maintainer can change `translationReady`, and incomplete overrides require a
+written reason that is recorded with date and handle in `languages.json`.
+CSV export covers the current scope and language. CSV import rejects broken,
+empty, duplicate or mismatched rows, imports valid rows as `edited` unless the
+configured handle is a listed reviewer for the language, and reports accepted
+and rejected counts.
+
 #### R2 Translate screen core
 
 The Translate screen supports URL-backed interface/guide scope and

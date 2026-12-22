@@ -16,6 +16,7 @@ import { isValidGuideSlug } from "@/lib/studio/slug";
 import { discardChange, getChange, listChanges } from "@/lib/studio/changes";
 import { renderDiff, renderPullRequestBody } from "@/lib/studio/diff";
 import { clearTranslationFileCache, findTarget, getExistingEntry, loadTranslationTargets, saveTranslationEntry } from "@/scripts/translation-data";
+import { loadGlossary } from "@/lib/glossary";
 
 type DraftSection = { items:string[]; sources:Array<{type:string;url:string;label?:string;accessed?:string}>; conflicts?:string[]; notes?:string };
 type GuideFile = {
@@ -49,7 +50,17 @@ export async function POST(request: NextRequest) {
   try {
     if (action === "studio-config") {
       const reviewers=JSON.parse(readFileSync(join(root,"content","REVIEWERS.json"),"utf8")) as Record<string,string[]>;
-      return NextResponse.json({handle:process.env.STUDIO_GITHUB_HANDLE ?? "",reviewers});
+      const governance=JSON.parse(readFileSync(join(root,"content","config","governance.json"),"utf8")) as {maintainers:string[]};
+      return NextResponse.json({handle:process.env.STUDIO_GITHUB_HANDLE ?? "",reviewers,maintainers:governance.maintainers});
+    }
+    if (action === "glossary-load") {
+      const glossary=loadGlossary(JSON.parse(readFileSync(join(root,"content","translations","glossary.json"),"utf8")));
+      return NextResponse.json({glossary});
+    }
+    if (action === "glossary-save") {
+      const glossary=loadGlossary(body.glossary);
+      atomicWrite(root,"content/translations/glossary.json",JSON.stringify(glossary,null,2)+"\n");
+      return NextResponse.json({ok:true});
     }
     if (action === "guides-list") {
       const dir=join(root,"content","guides");
@@ -311,25 +322,28 @@ export async function POST(request: NextRequest) {
     if (action === "language-status") {
       const lang=String(body.lang);
       if (!["lug","nyn","ach"].includes(lang)) throw new Error("Invalid language.");
-      const uiPath=join(root,"content","translations",lang,"ui.json");
-      const ui=existsSync(uiPath)?JSON.parse(readFileSync(uiPath,"utf8")) as Record<string,{status?:string}>:{};
-      const guideDir=join(root,"content","translations",lang,"guides");
-      const guideFiles=existsSync(guideDir)?readdirSync(guideDir).filter((f)=>f.endsWith(".json")):[];
-      const uiReviewed=Object.values(ui).filter((entry)=>entry.status==="reviewed").length;
-      const uiTotal=Object.keys(ui).length;
-      let guideReviewed=0, guideTotal=0;
-      for (const file of guideFiles) {
-        const entries=JSON.parse(readFileSync(join(guideDir,file),"utf8")) as Record<string,{status?:string}>;
-        guideTotal+=Object.keys(entries).length; guideReviewed+=Object.values(entries).filter((entry)=>entry.status==="reviewed").length;
+      clearTranslationFileCache();
+      const targets=loadTranslationTargets(lang as "lug"|"nyn"|"ach");
+      let uiReviewed=0,uiTotal=0,guideReviewed=0,guideTotal=0;
+      for(const target of targets){
+        const entry=getExistingEntry(target);
+        const reviewed=entry?.status==="reviewed" && entry.sourceHash===sourceHash(target.english);
+        if(target.kind==="ui"){uiTotal+=1;if(reviewed)uiReviewed+=1;}
+        else {guideTotal+=1;if(reviewed)guideReviewed+=1;}
       }
-      const ready=uiTotal>0&&uiReviewed===uiTotal&&guideTotal>0&&guideReviewed===guideTotal;
+      const ready=uiTotal>0&&uiReviewed===uiTotal&&guideReviewed===guideTotal;
       const config=JSON.parse(readFileSync(join(root,"content","config","languages.json"),"utf8")) as Record<string,{translationReady:boolean}>;
-      return NextResponse.json({ready,complete:ready,uiReviewed,uiTotal,guideReviewed,guideTotal,currentReady:Boolean(config[lang]?.translationReady)});
+      const statusCounts={missing:0,machine:0,edited:0,reviewed:0,stale:0};
+      for(const target of targets){const entry=getExistingEntry(target);const status=!entry?"missing":entry.sourceHash!==sourceHash(target.english)?"stale":entry.status;statusCounts[status]+=1;}
+      return NextResponse.json({ready,complete:ready,uiReviewed,uiTotal,guideReviewed,guideTotal,statusCounts,total:targets.length,currentReady:Boolean(config[lang]?.translationReady)});
     }
     if (action === "language-ready") {
       const lang=String(body.lang);
       const reason=String(body.reason ?? "").trim();
       if (!["lug","nyn","ach"].includes(lang)) throw new Error("Invalid language.");
+      const handle=process.env.STUDIO_GITHUB_HANDLE ?? "";
+      const governance=JSON.parse(readFileSync(join(root,"content","config","governance.json"),"utf8")) as {maintainers:string[]};
+      if(!governance.maintainers.includes(handle)) return NextResponse.json({ok:false,reasons:["Only configured maintainers can change language readiness."]},{status:403});
       const status=await (async()=>{
         const uiPath=join(root,"content","translations",lang,"ui.json");
         const ui=existsSync(uiPath)?JSON.parse(readFileSync(uiPath,"utf8")) as Record<string,{status?:string}>:{};
@@ -340,15 +354,12 @@ export async function POST(request: NextRequest) {
         return totals>0&&reviews===totals;
       })();
       if (!status && !reason) return NextResponse.json({ok:false,reasons:["Language is incomplete. A written override reason is required."]},{status:400});
-      if (!status) {
-        const auditPath=".studio/translation-ready-overrides.json";
-        let audit:unknown[]=[];
-        if(existsSync(join(root,auditPath))) audit=JSON.parse(readFileSync(join(root,auditPath),"utf8")) as unknown[];
-        atomicWrite(root,auditPath,JSON.stringify([...audit,{lang,reason,handle:process.env.STUDIO_GITHUB_HANDLE ?? "",at:new Date().toISOString()}],null,2)+"\n");
-      }
       const configPath=join(root,"content","config","languages.json");
-      const config=JSON.parse(readFileSync(configPath,"utf8")) as Record<string,{translationReady:boolean}>;
-      config[lang]={...config[lang],translationReady:Boolean(body.enabled)};
+      const config=JSON.parse(readFileSync(configPath,"utf8")) as Record<string,{translationReady:boolean;override?:{reason:string;date:string;handle:string}}>;
+      const enabled=Boolean(body.enabled);
+      config[lang]={...config[lang],translationReady:enabled};
+      if(!status && reason) config[lang].override={reason,date:new Date().toISOString().slice(0,10),handle};
+      if(status) delete config[lang].override;
       atomicWrite(root,"content/config/languages.json",JSON.stringify(config,null,2)+"\n");
       return NextResponse.json({ok:true,overridden:!status});
     }

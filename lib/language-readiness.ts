@@ -38,14 +38,16 @@ export function loadLanguageReadinessConfig(
     language: TranslationLanguage,
   ): LanguageReadinessConfig[TranslationLanguage] => {
     const entry = value[language];
-    if (
-      !isRecord(entry) ||
-      Object.keys(entry).length !== 1 ||
-      typeof entry.translationReady !== "boolean"
-    ) {
+    if (!isRecord(entry) || typeof entry.translationReady !== "boolean") {
       throw new Error(
         `content/config/languages.json: ${language}.translationReady must be a boolean.`,
       );
+    }
+    if (entry.override !== undefined && (!isRecord(entry.override) ||
+      typeof entry.override.reason !== "string" ||
+      typeof entry.override.date !== "string" ||
+      typeof entry.override.handle !== "string")) {
+      throw new Error(`content/config/languages.json: ${language}.override is invalid.`);
     }
     return { translationReady: entry.translationReady };
   };
