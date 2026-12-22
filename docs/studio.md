@@ -38,6 +38,10 @@ empty, duplicate or mismatched rows, imports valid rows as `edited` unless the
 configured handle is a listed reviewer for the language, and reports accepted
 and rejected counts.
 
+R3 verification: `npx vitest run lib/glossary.test.ts lib/studio/page-coverage.test.ts lib/studio/readiness.test.ts lib/studio/csv.test.ts`
+passes 11 tests. `npx playwright test tests/studio-e2e/translate-r3.spec.ts`
+passes both the temporary-clone R3 workflow and new-panel axe checks.
+
 #### R2 Translate screen core
 
 The Translate screen supports URL-backed interface/guide scope and

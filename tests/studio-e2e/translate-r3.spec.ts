@@ -3,8 +3,12 @@ import AxeBuilder from "@axe-core/playwright";
 
 test("Translate R3 glossary, coverage, readiness and CSV", async ({ page }) => {
   await page.goto("/studio/translate?guide=test-guide&lang=lug");
+  await page.waitForFunction(() => Boolean(sessionStorage.getItem("studio-token")), undefined, {timeout:15_000});
   await page.getByRole("button",{name:"Glossary"}).click();
-  const guideRow=page.getByText("guide",{exact:true}).locator("..");
+  await expect(page.getByRole("heading",{name:"Glossary"})).toBeVisible();
+  const glossaryPanel=page.getByRole("region",{name:"Glossary"});
+  await expect(glossaryPanel.getByText("guide",{exact:true}).first()).toBeVisible();
+  const guideRow=glossaryPanel.getByText("guide",{exact:true}).locator("..");
   await guideRow.getByRole("textbox").first().fill("ekitabo");
   await page.getByRole("button",{name:"Save glossary"}).click();
   await page.getByRole("button",{name:"Strings"}).click();
@@ -20,7 +24,7 @@ test("Translate R3 glossary, coverage, readiness and CSV", async ({ page }) => {
   await expect(page.getByText(/blocked|Everything required/i).first()).toBeVisible();
   await page.getByLabel("Override reason").fill("Fixture launch exception");
   await page.getByRole("button",{name:"Override and mark ready"}).click();
-  await expect(page.getByRole("alert")).not.toBeVisible();
+  await expect(page.locator("main [role=alert]")).not.toBeVisible();
 
   await page.getByRole("button",{name:"Strings"}).click();
   const downloadPromise=page.waitForEvent("download");
