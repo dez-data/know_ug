@@ -319,6 +319,27 @@ export async function POST(request: NextRequest) {
       saveTranslationEntry(target,entry);
       return NextResponse.json({ ok:true });
     }
+    if (action === "translation-review-group") {
+      const lang = String(body.lang);
+      const scope = String(body.scope);
+      const slug = String(body.slug ?? "");
+      if (!["lug","nyn","ach"].includes(lang) || !["ui","guides"].includes(scope)) throw new Error("Invalid review group.");
+      const handle = process.env.STUDIO_GITHUB_HANDLE ?? "";
+      const reviewers = JSON.parse(readFileSync(join(root,"content","REVIEWERS.json"),"utf8")) as Record<string,string[]>;
+      if (!reviewers[lang]?.includes(handle)) throw new Error(`Handle ${handle || "(unset)"} is not a reviewer for ${lang}.`);
+      clearTranslationFileCache();
+      const targets = loadTranslationTargets(lang as "lug"|"nyn"|"ach").filter((target) =>
+        scope === "ui" ? target.kind === "ui" : target.kind !== "ui" && (!slug || target.slug === slug),
+      );
+      let count = 0;
+      for (const target of targets) {
+        const entry = getExistingEntry(target);
+        if (entry?.status !== "machine" && entry?.status !== "edited") continue;
+        saveTranslationEntry(target, { ...entry, status:"reviewed", needsReview:false, reviewedBy:handle, reviewedOn:new Date().toISOString().slice(0,10) });
+        count += 1;
+      }
+      return NextResponse.json({ ok:true, count });
+    }
     if (action === "language-status") {
       const lang=String(body.lang);
       if (!["lug","nyn","ach"].includes(lang)) throw new Error("Invalid language.");

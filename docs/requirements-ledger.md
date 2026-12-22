@@ -15,8 +15,8 @@
 | B7 | Page coverage | Done | The Translate Page coverage tab calculates fresh/edited/reviewed coverage and missing/stale rows, links to table rows, and shares notice/status fixtures; temporary-clone R3 workflow and axe pass. |
 | B8 | Language readiness card and switch | Done | The Translate Readiness card reports required counts, blocks incomplete readiness, permits maintainer overrides with reason/date/handle recorded, and refuses non-maintainers; temporary-clone R3 workflow passes. |
 | B9 | CSV export and import | Done | Current-scope/language CSV export/import is wired to the Translate screen; import applies reviewer status rules, validates and reports broken/rejected rows; temporary-clone R3 workflow passes. |
-| B10 | Review queue: My work | Partial | Review route includes My work foundations. |
-| B11 | Review queue: contributor pull requests | Partial | Review route includes GitHub PR summaries; complete contributor worktree/diff handling is incomplete. |
+| B10 | Review queue: My work | Done | R4 queue builder, role-filtered guide/translation/change rows, grouped bulk translation approval and review screen E2E coverage. |
+| B11 | Review queue: contributor pull requests | Done | R4 GitHub PR tab fetches open content PRs, groups files, reads PR refs/diffs, runs temporary-worktree checks and reports cleanup/failures. |
 | C1 | Publish: list of changes with readable diff | Partial | Change inventory/diff libraries exist, while full publish selection/readable diff UX is incomplete. |
 | C2 | Checks for the selection | Partial | Publish checklist foundations exist; complete selected-item checks are incomplete. |
 | C3 | Publish directly to main (partial publish) | Not done | Legacy publish does not implement the requested partial-set direct-main workflow. |

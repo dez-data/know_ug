@@ -62,6 +62,20 @@ summaries are read from the GitHub API for the repository in `origin`; optional
 `STUDIO_GITHUB_TOKEN` authentication is supported. GitHub remains the approval
 surface.
 
+#### R4 Review queue
+
+My work shows guide draft sections assigned to the configured verifier,
+machine/edited translation groups for languages assigned to the configured
+reviewer handle, and unpublished guide/settings changes. Translation groups
+support reviewer-checked bulk approval and link to the Translate scope and
+language. From contributors lists open pull requests that touch `content/`,
+groups files by guide or setting, and reads a readable diff from the PR head ref.
+It runs guides, translations and permissions checks in a temporary worktree,
+always removes that worktree, and reports passed/failed results in plain
+language. GitHub remains the approval surface. Set `STUDIO_GITHUB_TOKEN`
+optionally for authenticated API requests and `STUDIO_GITHUB_API_URL` for a local
+GitHub API mock; without a token public requests are used.
+
 ### Publish
 Select changed items, review readable diffs and validation results, then publish a partial set through a temporary worktree. Publishing never pushes `main`.
 
