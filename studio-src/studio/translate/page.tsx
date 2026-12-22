@@ -125,7 +125,7 @@ export default function TranslatePage(){
  }
 
  async function saveGlossary(){
-   try{await studioPost("glossary-save",{glossary});setError("");}
+   try{await studioPost("glossary-save",{glossary});const loaded=await studioPost("glossary-load") as {glossary:unknown};setGlossary(loadGlossary(loaded.glossary));setError("");}
    catch(e){setError((e as Error).message);}
  }
  async function setReady(enabled:boolean){
