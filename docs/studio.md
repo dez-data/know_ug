@@ -76,6 +76,16 @@ language. GitHub remains the approval surface. Set `STUDIO_GITHUB_TOKEN`
 optionally for authenticated API requests and `STUDIO_GITHUB_API_URL` for a local
 GitHub API mock; without a token public requests are used.
 
+R4 verification: `npx vitest run lib/studio/review-queue.test.ts
+lib/studio/contributor.test.ts` passes 5 tests. The mocked temporary-clone
+Playwright and Axe spec `tests/studio-e2e/review-r4.spec.ts` passes both Review
+tabs, reviewer/non-reviewer permissions, contributor diff/check output and the
+screen Axe critical/serious violation check.
+The serialized Studio Playwright suite passes all 16 tests. With
+`STUDIO_GITHUB_HANDLE=dez-data`, `npm run check:all` completed with 176 unit
+tests passing and all summary steps PASS or expected WARN (translation sourceHash,
+Studio E2E Git/fixture warnings, and production verification warnings).
+
 ### Publish
 Select changed items, review readable diffs and validation results, then publish a partial set through a temporary worktree. Publishing never pushes `main`.
 
